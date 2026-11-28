@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-11-28T17:56:34.346Z",
+  "totalTelescopes": 4759,
+  "retiredCount": 108,
+  "curatedCount": 78,
+  "wikidataCount": 4197,
+  "mpcCount": 484,
+  "groundCount": 4570,
+  "spaceCount": 189,
+  "totalCountries": 199,
+  "countriesWithTelescopes": 114,
+  "sources": [
+    "Curated Observatory Catalog",
+    "Wikidata SPARQL",
+    "IAU Minor Planet Center (MPC)"
+  ]
+}

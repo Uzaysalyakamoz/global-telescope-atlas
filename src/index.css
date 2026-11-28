@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f6f4ee;
+    color: #141619;
+    font-feature-settings: "tnum" 1;
+  }
+
+  h1, h2, .font-serif-editorial {
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f6f4ee;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8c2b5;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9e9789;
+}
