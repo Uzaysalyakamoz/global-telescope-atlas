@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Search, Terminal } from 'lucide-react';
+import { ExternalLink, Search, Terminal, Calendar } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import { ASTRONOMY_ORGANIZATIONS, type OrgKind } from '../data/organizations';
+import { PROPOSAL_CYCLES } from '../data/proposals';
 import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import { formatOrgDescription, getLocalizedCountryName, getLocalizedOrgKind } from '../lib/localizeData';
 import { ARCHIVE_PYTHON_SNIPPETS } from '../lib/pythonSnippets';
@@ -187,6 +188,48 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
             </div>
           );
         })}
+      </div>
+
+      <div className="space-y-3 pt-2">
+        <div className="flex items-center gap-2 border-b border-[#141619] pb-2">
+          <Calendar className="h-4 w-4 text-[#b43e1b]" />
+          <h3 className="font-serif-editorial text-lg font-semibold text-[#141619]">
+            {isTurkicLang(lang) ? 'Gözlem Teklifi (Call for Proposals) Dönemleri' : 'Observing Proposal Cycles (Call for Proposals)'}
+          </h3>
+        </div>
+        <div className="overflow-x-auto border border-[#d4cfc4] bg-white">
+          <table className="w-full text-start text-xs">
+            <thead className="border-b border-[#141619] bg-[#f6f4ee] font-mono text-[10px] uppercase text-[#525866]">
+              <tr>
+                <th className="px-4 py-2">{ui.tabCatalog}</th>
+                <th className="px-3 py-2">{ui.tabSpectrum}</th>
+                <th className="px-3 py-2">{isTurkicLang(lang) ? 'Dönem / Sıklık' : 'Cycle / Cadence'}</th>
+                <th className="px-3 py-2">{isTurkicLang(lang) ? 'Tipik Aylar' : 'Typical Months'}</th>
+                <th className="px-3 py-2 text-end">{ui.website}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e5e1d8]">
+              {PROPOSAL_CYCLES.map((p) => (
+                <tr key={p.id} className="hover:bg-[#f6f4ee]">
+                  <td className="px-4 py-2 font-medium text-[#141619]">{p.facility}</td>
+                  <td className="px-3 py-2 font-mono text-[11px] text-[#525866]">{p.band}</td>
+                  <td className="px-3 py-2 text-[#262a33]">{isTurkicLang(lang) ? p.cadenceTr : p.cadenceEn}</td>
+                  <td className="px-3 py-2 font-mono text-[11px] text-[#b43e1b]">{p.typicalMonths}</td>
+                  <td className="px-3 py-2 text-end">
+                    <a
+                      href={p.portalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] underline"
+                    >
+                      Portal <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="space-y-3 pt-2">

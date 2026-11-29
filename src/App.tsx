@@ -49,12 +49,30 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [lang, setLang] = useState<LangCode>(() => {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('gta-lang') : null;
-    return saved && LANGUAGES.some((l) => l.code === saved) ? (saved as LangCode) : 'tr';
+    if (typeof window !== 'undefined') {
+      const pLang = new URLSearchParams(window.location.search).get('lang');
+      if (pLang && LANGUAGES.some((l) => l.code === pLang)) return pLang as LangCode;
+      const saved = window.localStorage.getItem('gta-lang');
+      if (saved && LANGUAGES.some((l) => l.code === saved)) return saved as LangCode;
+    }
+    return 'tr';
   });
-  const [activeTab, setActiveTab] = useState<Tab>('catalog');
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    if (typeof window !== 'undefined') {
+      const t = new URLSearchParams(window.location.search).get('tab');
+      if (t && ['catalog', 'map', 'visibility', 'countries', 'spectrum', 'institutions', 'retired'].includes(t)) {
+        return t as Tab;
+      }
+    }
+    return 'catalog';
+  });
   const [selectedTelescope, setSelectedTelescope] = useState<Telescope | null>(null);
-  const [visibilityObsId, setVisibilityObsId] = useState<string | null>(null);
+  const [visibilityObsId, setVisibilityObsId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('obs');
+    }
+    return null;
+  });
 
   // Active Catalog Filters
   const [search, setSearch] = useState('');

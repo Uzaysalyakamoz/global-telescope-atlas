@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, ExternalLink, Terminal } from 'lucide-react';
+import { X, ExternalLink, Terminal, Cloud } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import {
@@ -12,6 +12,7 @@ import {
   getLocalizedSubType,
 } from '../lib/localizeData';
 import { buildTelescopePythonSnippet } from '../lib/pythonSnippets';
+import { fetchSiteWeather, type SiteWeather } from '../lib/weather';
 import { PythonSnippetBox } from './PythonSnippetBox';
 
 interface Props {
@@ -32,10 +33,18 @@ export function TelescopeDetailModal({
   onOpenVisibility,
 }: Props) {
   const [showPython, setShowPython] = useState(false);
+  const [weather, setWeather] = useState<SiteWeather | null>(null);
 
   useEffect(() => {
     setShowPython(false);
-  }, [telescope?.id]);
+    setWeather(null);
+    if (!telescope || telescope.domain !== 'ground' || telescope.location.lat == null || telescope.location.lon == null) return;
+    const ac = new AbortController();
+    fetchSiteWeather(telescope.location.lat, telescope.location.lon, ac.signal).then((w) => {
+      if (w) setWeather(w);
+    });
+    return () => ac.abort();
+  }, [telescope]);
 
   useEffect(() => {
     if (!telescope) return;
@@ -114,6 +123,27 @@ export function TelescopeDetailModal({
           <p className="text-sm leading-relaxed text-[#262a33] border-s-2 border-[#b43e1b] ps-3.5">
             {summary}
           </p>
+
+          {weather && (
+            <div className="flex flex-wrap items-center gap-3 border border-[#d4cfc4] bg-white px-3.5 py-2 font-mono text-[11px] text-[#525866]">
+              <Cloud className="h-3.5 w-3.5 text-[#1d4ed8]" />
+              <span>
+                {isTurkicLang(lang) ? 'Bulut' : 'Cloud'}:{' '}
+                <strong className={weather.cloudCoverPct <= 25 ? 'text-[#15803d]' : 'text-[#141619]'}>
+                  {weather.cloudCoverPct}%
+                </strong>
+              </span>
+              <span>
+                <strong>{weather.temperatureC}°C</strong>
+              </span>
+              <span>
+                {isTurkicLang(lang) ? 'Nem' : 'RH'}: <strong>{weather.humidityPct}%</strong>
+              </span>
+              <span>
+                {isTurkicLang(lang) ? 'Rüzgar' : 'Wind'}: <strong>{weather.windKmh} km/h</strong>
+              </span>
+            </div>
+          )}
 
           <dl className="divide-y divide-[#d4cfc4] border-y border-[#141619] bg-white text-xs">
             <div className="grid grid-cols-3 gap-2 px-4 py-2.5">

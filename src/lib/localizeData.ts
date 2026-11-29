@@ -200,7 +200,7 @@ export function formatOrgDescription(org: AstronomyOrganization, lang: LangCode,
 const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   tr: {
     segmented_tma: 'Parçalı Üç Aynalı Anastigmat', ritchey_chretien: 'Ritchey-Chrétien Yansıtıcı', wide_field_tma: 'Geniş Alan Üç Aynalı Anastigmat',
-    reflecting_schmidt: 'Yansıtmalı Schmidt Tayf Teleskobu',
+    reflecting_schmidt: 'Yansıtmalı Schmidt Tayf Teleskobu', schmidt_photometer: 'Geniş Alan Schmidt Fotometresi',
     wolter_xray: 'Wolter Tip-I X-Işını Teleskobu', pair_conversion_gamma: 'Çift Üretimi Gama Teleskobu', wide_field_refractor: 'Geniş Alan Mercekli Kamera Dizisi',
     multi_band_space: 'Çok Bantlı Uzay Gözlemevi', solar_coronagraph: 'Uzay Güneş Koronagrafı', solar_euv: 'Aşırı Morötesi Güneş Gözlemevi',
     space_laser_interferometer: 'Uzay Lazer İnterferometresi', lobster_eye_xray: 'Istakoz Gözü Geniş Alan X-Işını', segmented_ao: 'Parçalı Aynalı Adaptif Optik',
@@ -213,7 +213,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   en: {
     segmented_tma: 'Segmented Three-Mirror Anastigmat', ritchey_chretien: 'Ritchey-Chrétien Reflector', wide_field_tma: 'Wide-Field Three-Mirror Anastigmat',
-    reflecting_schmidt: 'Reflecting Schmidt Spectroscopic Telescope',
+    reflecting_schmidt: 'Reflecting Schmidt Spectroscopic Telescope', schmidt_photometer: 'Wide-Field Schmidt Photometer',
     wolter_xray: 'Wolter Type-I X-Ray Telescope', pair_conversion_gamma: 'Pair-Conversion Gamma-Ray Telescope', wide_field_refractor: 'Wide-Field Refractive Camera Array',
     multi_band_space: 'Multi-Wavelength Space Observatory', solar_coronagraph: 'Space Solar Coronagraph', solar_euv: 'Extreme-UV Solar Observatory',
     space_laser_interferometer: 'Space Laser Interferometer', lobster_eye_xray: 'Lobster-Eye Wide-Field X-Ray', segmented_ao: 'Segmented Mirror Adaptive Optics',
@@ -226,7 +226,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   es: {
     segmented_tma: 'Anastigmático de Tres Espejos Segmentado', ritchey_chretien: 'Reflector Ritchey-Chrétien', wide_field_tma: 'Telescopio de Campo Amplio',
-    reflecting_schmidt: 'Telescopio Espectroscópico Schmidt Reflector',
+    reflecting_schmidt: 'Telescopio Espectroscópico Schmidt Reflector', schmidt_photometer: 'Fotómetro Schmidt de Campo Amplio',
     wolter_xray: 'Telescopio de Rayos X Wolter', pair_conversion_gamma: 'Telescopio de Rayos Gamma', wide_field_refractor: 'Matriz de Cámaras de Campo Amplio',
     multi_band_space: 'Observatorio Espacial Multibanda', solar_coronagraph: 'Coronógrafo Solar Espacial', solar_euv: 'Observatorio Solar EUV',
     space_laser_interferometer: 'Interferómetro Láser Espacial', lobster_eye_xray: 'Rayos X de Campo Amplio', segmented_ao: 'Espejo Segmentado con Óptica Adaptativa',
@@ -252,7 +252,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   ru: {
     segmented_tma: 'Сегментированный трёхзеркальный анастигмат', ritchey_chretien: 'Рефлектор Ричи — Кретьена', wide_field_tma: 'Широкопольный телескоп',
-    reflecting_schmidt: 'Отражательный спектроскопический телескоп Шмидта',
+    reflecting_schmidt: 'Отражательный спектроскопический телескоп Шмидта', schmidt_photometer: 'Широкопольный фотометр Шмидта',
     wolter_xray: 'Рентгеновский телескоп Вольтера', pair_conversion_gamma: 'Гамма-телескоп парной конверсии', wide_field_refractor: 'Широкопольный рефракторный массив',
     multi_band_space: 'Многоволновая космическая обсерватория', solar_coronagraph: 'Космический солнечный коронограф', solar_euv: 'Солнечная обсерватория крайнего УФ',
     space_laser_interferometer: 'Космический лазерный интерферометр', lobster_eye_xray: 'Широкопольный рентгеновский телескоп', segmented_ao: 'Сегментированное зеркало с адаптивной оптикой',

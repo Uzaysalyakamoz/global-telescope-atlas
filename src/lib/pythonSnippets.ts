@@ -7,6 +7,14 @@ import type { Telescope } from '../types/telescope';
 
 export const LIVE_ATLAS_DATA_URL = 'https://global-telescope-atlas.vercel.app/data/telescopes.json';
 
+function escPy(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ');
+}
+
+function escPyFStr(s: string): string {
+  return escPy(s).replace(/\{/g, '{{').replace(/\}/g, '}}');
+}
+
 export interface CatalogFilterState {
   domain: string;
   category: string;
@@ -41,8 +49,8 @@ export function buildCatalogPythonSnippet(filters: CatalogFilterState, matchCoun
   }
   if (filters.status !== 'all') conds.push(`(df["status"] == "${filters.status}")`);
   if (filters.search.trim()) {
-    const q = filters.search.trim().replace(/"/g, '\\"');
-    conds.push(`df["name"].str.contains("${q}", case=False, na=False)`);
+    const q = escPy(filters.search.trim());
+    conds.push(`df["name"].str.contains("${q}", case=False, na=False, regex=False)`);
   }
 
   if (conds.length > 0) {
@@ -135,12 +143,22 @@ export function buildTelescopePythonSnippet(t: Telescope): string {
     return lines.join('\n');
   }
 
-  if (['gaia', 'euclid', 'planck', 'herschel'].includes(id)) {
+  if (id === 'gaia') {
     lines.push('# pip install astroquery astropy');
     lines.push('from astroquery.gaia import Gaia');
     lines.push('');
     lines.push('job = Gaia.launch_job("SELECT TOP 10 source_id, ra, dec, phot_g_mean_mag FROM gaiadr3.gaia_source WHERE parallax > 10")');
     lines.push('print(job.get_results())');
+    return lines.join('\n');
+  }
+
+  if (['euclid', 'planck', 'herschel'].includes(id)) {
+    const missionMap: Record<string, string> = { euclid: 'EUCLID', planck: 'PLANCK', herschel: 'HERSCHEL' };
+    lines.push('# pip install astroquery astropy');
+    lines.push('from astroquery.esasky import ESASky');
+    lines.push('');
+    lines.push(`res = ESASky.query_object_maps("M31", missions=["${missionMap[id]}"])`);
+    lines.push('print(res)');
     return lines.join('\n');
   }
 
@@ -154,12 +172,13 @@ export function buildTelescopePythonSnippet(t: Telescope): string {
   }
 
   if (['gemini-north', 'gemini-south', 'cfht'].includes(id)) {
+    const collection = id === 'cfht' ? 'CFHT' : 'GEMINI';
     lines.push('# pip install astroquery astropy');
     lines.push('from astroquery.cadc import Cadc');
     lines.push('from astropy.coordinates import SkyCoord');
     lines.push('');
     lines.push('cadc = Cadc()');
-    lines.push('res = cadc.query_region(SkyCoord.from_name("M87"), collection="GEMINI")');
+    lines.push(`res = cadc.query_region(SkyCoord.from_name("M87"), collection="${collection}")`);
     lines.push('print(res[:10])');
     return lines.join('\n');
   }
@@ -218,11 +237,11 @@ export function buildVisibilityPythonSnippet(params: {
   dateStr: string;
   minAlt: number;
 }): string {
-  const safeTarget = params.targetName.replace(/"/g, '\\"');
-  const safeObs = params.obsName.replace(/"/g, '\\"');
+  const safeTarget = escPyFStr(params.targetName);
+  const safeObs = escPyFStr(params.obsName);
   return [
-    `# Visibility & Airmass Script — ${safeTarget} from ${safeObs}`,
-    '# pip install astropy numpy matplotlib',
+    `# Visibility & Airmass Script — ${escPy(params.targetName)} from ${escPy(params.obsName)}`,
+    '# pip install astropy numpy',
     'import numpy as np',
     'from astropy.coordinates import EarthLocation, SkyCoord, AltAz, get_sun',
     'from astropy.time import Time',
@@ -269,7 +288,7 @@ export function downloadTelescopesCsv(list: Telescope[], filename = 'global-tele
   const header = ['id', 'name', 'domain', 'category', 'status', 'countries', 'lat', 'lon', 'elevation_m', 'aperture_m', 'size', 'frequency', 'wavelength', 'operator', 'mpc_code', 'website'];
   const esc = (v: unknown) => {
     const s = v == null ? '' : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = list.map((t) =>
     [
@@ -293,11 +312,50 @@ export function downloadTelescopesCsv(list: Telescope[], filename = 'global-tele
       .map(esc)
       .join(',')
   );
-  const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Generate and download a valid Jupyter Notebook (.ipynb, nbformat 4.5) ready for JupyterLab / Colab */
+export function downloadJupyterNotebook(title: string, code: string, filename = 'global-telescope-atlas.ipynb'): void {
+  const nb = {
+    nbformat: 4,
+    nbformat_minor: 5,
+    metadata: {
+      kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' },
+      language_info: { name: 'python', version: '3.11' },
+    },
+    cells: [
+      {
+        id: 'atlas-header',
+        cell_type: 'markdown',
+        metadata: {},
+        source: [
+          `# ${title}\n`,
+          '\n',
+          'Generated by [Global Telescope Atlas](https://global-telescope-atlas.vercel.app).\n',
+        ],
+      },
+      {
+        id: 'atlas-code',
+        cell_type: 'code',
+        execution_count: null,
+        metadata: {},
+        outputs: [],
+        source: code.split('\n').map((line, i, arr) => (i < arr.length - 1 ? `${line}\n` : line)),
+      },
+    ],
+  };
+  const blob = new Blob([JSON.stringify(nb, null, 2)], { type: 'application/x-ipynb+json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

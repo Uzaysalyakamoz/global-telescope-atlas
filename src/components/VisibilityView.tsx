@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Compass, Sun, Moon, Clock, AlertCircle, CheckCircle2, Terminal } from 'lucide-react';
+import { Compass, Sun, Moon, Clock, AlertCircle, CheckCircle2, Terminal, Search, Share2, Check, Cloud } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import {
   PRESET_TARGETS,
   airmassFromAltitude,
+  computeAnnualVisibility,
   computeVisibility,
+  dateToJulianDate,
+  equatorialToHorizontal,
+  formatDecDMS,
   formatHours,
   formatLst,
+  formatRaHMS,
   formatUtcTime,
   parseDec,
   parseRA,
+  precessJ2000ToJNow,
+  resolveObjectName,
   type ObservingPhase,
 } from '../lib/astronomy';
 import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import { getLocalizedCountryName } from '../lib/localizeData';
 import { buildVisibilityPythonSnippet } from '../lib/pythonSnippets';
+import { fetchSiteWeather, type SiteWeather } from '../lib/weather';
 import { PythonSnippetBox } from './PythonSnippetBox';
 
 const CYRILLIC_TURKIC = new Set<LangCode>(['kk', 'ky', 'tt', 'ba', 'cv', 'sah']);
@@ -215,10 +223,30 @@ export function VisibilityView({
     [telescopes]
   );
 
-  const [selectedObsId, setSelectedObsId] = useState<string>(initialObservatoryId || 'dag-turkey');
+  const [selectedObsId, setSelectedObsId] = useState<string>(() => {
+    if (initialObservatoryId) return initialObservatoryId;
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('obs')) return p.get('obs')!;
+      if (p.get('lat') && p.get('lon')) return 'custom';
+    }
+    return 'dag-turkey';
+  });
   const [obsSearch, setObsSearch] = useState('');
-  const [customLat, setCustomLat] = useState<string>('39.7806');
-  const [customLon, setCustomLon] = useState<string>('41.2269');
+  const [customLat, setCustomLat] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const pLat = new URLSearchParams(window.location.search).get('lat');
+      if (pLat && Number.isFinite(Number(pLat))) return pLat;
+    }
+    return '39.7806';
+  });
+  const [customLon, setCustomLon] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const pLon = new URLSearchParams(window.location.search).get('lon');
+      if (pLon && Number.isFinite(Number(pLon))) return pLon;
+    }
+    return '41.2269';
+  });
 
   // Sync when initialObservatoryId changes from TelescopeDetailModal
   useEffect(() => {
@@ -231,14 +259,56 @@ export function VisibilityView({
     }
   }, [initialObservatoryId, groundObservatories]);
 
-  const [presetId, setPresetId] = useState<string>(PRESET_TARGETS[0].id);
-  const [targetName, setTargetName] = useState<string>(PRESET_TARGETS[0].name);
-  const [raInput, setRaInput] = useState<string>(PRESET_TARGETS[0].raStr);
-  const [decInput, setDecInput] = useState<string>(PRESET_TARGETS[0].decStr);
-  const [dateStr, setDateStr] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [minAlt, setMinAlt] = useState<number>(30);
+  const [presetId, setPresetId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('ra')) return p.get('target') ? 'resolved' : 'custom';
+    }
+    return PRESET_TARGETS[0].id;
+  });
+  const [targetName, setTargetName] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const t = new URLSearchParams(window.location.search).get('target');
+      if (t) return t;
+    }
+    return PRESET_TARGETS[0].name;
+  });
+  const [raInput, setRaInput] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const r = new URLSearchParams(window.location.search).get('ra');
+      if (r) return r;
+    }
+    return PRESET_TARGETS[0].raStr;
+  });
+  const [decInput, setDecInput] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const d = new URLSearchParams(window.location.search).get('dec');
+      if (d) return d;
+    }
+    return PRESET_TARGETS[0].decStr;
+  });
+  const [dateStr, setDateStr] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const dt = new URLSearchParams(window.location.search).get('date');
+      if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt;
+    }
+    return new Date().toISOString().slice(0, 10);
+  });
+  const [minAlt, setMinAlt] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const ma = Number(new URLSearchParams(window.location.search).get('minAlt'));
+      if (Number.isFinite(ma) && ma >= 10 && ma <= 60) return ma;
+    }
+    return 30;
+  });
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [showPython, setShowPython] = useState(false);
+  const [compareObsId, setCompareObsId] = useState<string>('');
+  const [resolveQuery, setResolveQuery] = useState('');
+  const [resolving, setResolving] = useState(false);
+  const [resolveMsg, setResolveMsg] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [weather, setWeather] = useState<SiteWeather | null>(null);
 
   const activeObs = useMemo(
     () => (selectedObsId === 'custom' ? null : groundObservatories.find((t) => t.id === selectedObsId) || null),
@@ -267,6 +337,94 @@ export function VisibilityView({
     if (!validInputs) return null;
     return computeVisibility(raDeg!, decDeg!, lat, lon, dateStr, minAlt);
   }, [validInputs, raDeg, decDeg, lat, lon, dateStr, minAlt]);
+
+  // 12-month seasonal visibility for the selected year (memoized on year only)
+  const obsYear = Number(dateStr.slice(0, 4)) || new Date().getUTCFullYear();
+  const annualVisibility = useMemo(() => {
+    if (!validInputs) return [];
+    return computeAnnualVisibility(raDeg!, decDeg!, lat, lon, obsYear, minAlt);
+  }, [validInputs, raDeg, decDeg, lat, lon, obsYear, minAlt]);
+
+  // Optional 2nd observatory comparison curve evaluated at the EXACT same UTC timestamps as primary report!
+  const compareObs = useMemo(
+    () => (compareObsId ? groundObservatories.find((t) => t.id === compareObsId) || null : null),
+    [groundObservatories, compareObsId]
+  );
+
+  const compareAlts = useMemo(() => {
+    if (!report || !compareObs || raDeg === null || decDeg === null) return null;
+    const midJd = dateToJulianDate(report.samples[Math.floor(report.samples.length / 2)].date);
+    const targetNow = precessJ2000ToJNow(raDeg, decDeg, midJd);
+    return report.samples.map((s) =>
+      equatorialToHorizontal(
+        targetNow.raDeg,
+        targetNow.decDeg,
+        compareObs.location.lat!,
+        compareObs.location.lon!,
+        dateToJulianDate(s.date),
+        true
+      ).altDeg
+    );
+  }, [report, compareObs, raDeg, decDeg]);
+
+  // Fetch live site weather (Open-Meteo, zero API key)
+  useEffect(() => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const ac = new AbortController();
+    fetchSiteWeather(lat, lon, ac.signal).then((w) => {
+      if (!ac.signal.aborted) setWeather(w);
+    });
+    return () => ac.abort();
+  }, [lat, lon]);
+
+  // Clear comparison if primary matches comparison
+  useEffect(() => {
+    if (compareObsId && compareObsId === selectedObsId) setCompareObsId('');
+  }, [selectedObsId, compareObsId]);
+
+  const handleResolveObject = async () => {
+    if (!resolveQuery.trim()) return;
+    setResolving(true);
+    setResolveMsg(null);
+    const res = await resolveObjectName(resolveQuery);
+    setResolving(false);
+    if (!res) {
+      setResolveMsg(isTurkicLang(lang) ? 'Gökcismi bulunamadı.' : 'Object not found.');
+      return;
+    }
+    setPresetId('resolved');
+    setTargetName(res.name);
+    setRaInput(formatRaHMS(res.raDeg));
+    setDecInput(formatDecDMS(res.decDeg));
+    setResolveMsg(res.source === 'sesame' ? 'CDS Sesame ✓' : '✓');
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', 'visibility');
+      url.searchParams.set('lang', lang);
+      if (selectedObsId && selectedObsId !== 'custom') {
+        url.searchParams.set('obs', selectedObsId);
+        url.searchParams.delete('lat');
+        url.searchParams.delete('lon');
+      } else {
+        url.searchParams.delete('obs');
+        url.searchParams.set('lat', String(lat.toFixed(4)));
+        url.searchParams.set('lon', String(lon.toFixed(4)));
+      }
+      url.searchParams.set('ra', raInput.trim());
+      url.searchParams.set('dec', decInput.trim());
+      url.searchParams.set('date', dateStr);
+      url.searchParams.set('minAlt', String(minAlt));
+      url.searchParams.set('target', displayTargetName);
+      await navigator.clipboard.writeText(url.toString());
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   // Rank curated optical/IR/radio/gamma observatories (excludes IceCube, KM3NeT, LIGO, Solar)
   const bestObservatories = useMemo(() => {
@@ -330,6 +488,22 @@ export function VisibilityView({
   const targetPath = useMemo(() => buildCurve((s) => s.altDeg), [report]);
   const sunPath = useMemo(() => buildCurve((s) => s.sunAltDeg), [report]);
   const moonPath = useMemo(() => buildCurve((s) => s.moonAltDeg), [report]);
+  const comparePath = useMemo(() => {
+    if (!report || !compareAlts) return '';
+    const pts: string[] = [];
+    let drawing = false;
+    compareAlts.forEach((val, i) => {
+      if (val >= 0) {
+        const x = xForIdx(i, compareAlts.length).toFixed(1);
+        const y = yForAlt(val).toFixed(1);
+        pts.push(`${drawing ? 'L' : 'M'}${x},${y}`);
+        drawing = true;
+      } else {
+        drawing = false;
+      }
+    });
+    return pts.join(' ');
+  }, [report, compareAlts]);
 
   const hoveredSample = report && hoverIdx != null ? report.samples[hoverIdx] : null;
   // Guard Moon glare warning: only warn when Moon is illuminated (>= 15%) AND within 30°
@@ -338,19 +512,37 @@ export function VisibilityView({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#141619] py-3">
-        <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.visibilityTitle}</h2>
-        <button
-          type="button"
-          onClick={() => setShowPython((v) => !v)}
-          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
-            showPython
-              ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
-              : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
-          }`}
-        >
-          <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
-          Python (Astropy)
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.visibilityTitle}</h2>
+          {weather && (
+            <span className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white px-2 py-0.5 font-mono text-[10px] text-[#525866]">
+              <Cloud className="h-3 w-3 text-[#1d4ed8]" />
+              {weather.cloudCoverPct}% · {weather.temperatureC}°C · {weather.humidityPct}%
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white hover:border-[#141619] px-2.5 py-1 font-mono text-[11px] text-[#141619] transition cursor-pointer"
+          >
+            {copiedLink ? <Check className="h-3.5 w-3.5 text-[#15803d]" /> : <Share2 className="h-3.5 w-3.5" />}
+            {copiedLink ? (isTurkicLang(lang) ? 'Bağlantı Kopyalandı' : 'Link Copied') : isTurkicLang(lang) ? 'Paylaş' : 'Share'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowPython((v) => !v)}
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+              showPython
+                ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+                : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
+            }`}
+          >
+            <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
+            Python (Astropy)
+          </button>
+        </div>
       </div>
 
       {showPython && validInputs && (
@@ -393,6 +585,32 @@ export function VisibilityView({
               ))}
             </select>
           </div>
+
+          {/* SIMBAD / CDS Sesame Object Name Resolver */}
+          <div className="flex items-center gap-1.5">
+            <div className="relative flex-1">
+              <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8b919e]" />
+              <input
+                type="text"
+                value={resolveQuery}
+                onChange={(e) => setResolveQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleResolveObject();
+                }}
+                placeholder={isTurkicLang(lang) ? 'Gökcismi adı ara (SIMBAD / Sesame: NGC 1275, V404 Cyg...)' : 'Resolve object name (SIMBAD / Sesame: NGC 1275, V404 Cyg...)'}
+                className="w-full border border-[#d4cfc4] bg-[#f6f4ee] ps-8 pe-2.5 py-1.5 text-xs text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleResolveObject}
+              disabled={resolving}
+              className="border border-[#141619] bg-[#141619] text-[#f6f4ee] hover:bg-[#b43e1b] hover:border-[#b43e1b] disabled:opacity-50 px-2.5 py-1.5 font-mono text-[11px] transition cursor-pointer"
+            >
+              {resolving ? '...' : isTurkicLang(lang) ? 'Bul' : 'Resolve'}
+            </button>
+          </div>
+          {resolveMsg && <div className="font-mono text-[10px] text-[#525866]">{resolveMsg}</div>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" dir="ltr">
             <div>
@@ -638,6 +856,21 @@ export function VisibilityView({
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] text-[#525866]">
+                <select
+                  value={compareObsId}
+                  onChange={(e) => setCompareObsId(e.target.value)}
+                  aria-label="Compare Observatory"
+                  className="border border-[#d4cfc4] bg-[#f6f4ee] px-1.5 py-0.5 text-[10px] text-[#141619] max-w-[170px]"
+                >
+                  <option value="">{isTurkicLang(lang) ? '+ Karşılaştır...' : '+ Compare...'}</option>
+                  {groundObservatories
+                    .filter((o) => o.source === 'curated' && o.id !== selectedObsId)
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.shortName || o.name}
+                      </option>
+                    ))}
+                </select>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-3.5 bg-[#e2dfd5] border border-[#c8c2b5]" />
                   {ui.visNight} (&lt;-18°)
@@ -646,6 +879,12 @@ export function VisibilityView({
                   <span className="h-0.5 w-4 bg-[#b43e1b]" />
                   {ui.visTarget}
                 </span>
+                {compareObs && (
+                  <span className="inline-flex items-center gap-1 text-[#0f766e]">
+                    <span className="h-0.5 w-4 bg-[#0f766e]" />
+                    {compareObs.shortName || compareObs.name}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1">
                   <span className="h-0.5 w-4 bg-[#7c6f5b]" />
                   {ui.visMoon}
@@ -729,6 +968,7 @@ export function VisibilityView({
 
                 {sunPath && <path d={sunPath} fill="none" stroke="#1d4ed8" strokeWidth={1.2} strokeDasharray="4 3" opacity={0.55} />}
                 {moonPath && <path d={moonPath} fill="none" stroke="#7c6f5b" strokeWidth={1.5} strokeDasharray="6 3" opacity={0.8} />}
+                {comparePath && <path d={comparePath} fill="none" stroke="#0f766e" strokeWidth={2} strokeDasharray="5 3" />}
                 {targetPath && <path d={targetPath} fill="none" stroke="#b43e1b" strokeWidth={2.5} />}
 
                 <rect x={PAD_L} y={PAD_T} width={PLOT_W} height={PLOT_H} fill="none" stroke="#141619" strokeWidth={1} />
@@ -811,6 +1051,58 @@ export function VisibilityView({
               )}
             </div>
           </div>
+
+          {/* 12-Month Seasonal Visibility Chart (click any month to jump to its 15th) */}
+          {annualVisibility.length === 12 && (
+            <div className="border border-[#d4cfc4] bg-white p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-xs border-b border-[#efece4] pb-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[#141619]">
+                  {isTurkicLang(lang)
+                    ? `12 Aylık Sezonluk Görünürlük (${dateStr.slice(0, 4)} · >${minAlt}°)`
+                    : `12-Month Seasonal Visibility (${dateStr.slice(0, 4)} · >${minAlt}°)`}
+                </span>
+                <span className="font-mono text-[10px] text-[#525866]">{ui.visDarkHours}</span>
+              </div>
+              <div className="grid grid-cols-12 gap-1.5 items-end h-24 pt-2">
+                {annualVisibility.map((m) => {
+                  const maxMonthly = Math.max(12, ...annualVisibility.map((x) => x.darkHoursAboveMinAlt));
+                  const pct = Math.min(100, (m.darkHoursAboveMinAlt / maxMonthly) * 100);
+                  const isCurrent = Number(dateStr.slice(5, 7)) === m.month;
+                  const monthLabel = new Intl.DateTimeFormat(lang, { month: 'short' }).format(
+                    new Date(Date.UTC(2026, m.month - 1, 15))
+                  );
+                  return (
+                    <button
+                      key={m.month}
+                      type="button"
+                      onClick={() => setDateStr(m.dateStr)}
+                      title={`${m.dateStr}: ${formatHours(m.darkHoursAboveMinAlt)}`}
+                      className="flex flex-col items-center justify-end h-full gap-1 group cursor-pointer"
+                    >
+                      <span className="font-mono text-[9px] text-[#525866]">
+                        {m.darkHoursAboveMinAlt > 0 ? m.darkHoursAboveMinAlt.toFixed(1) : '0'}
+                      </span>
+                      <div className="w-full bg-[#efece4] h-14 flex items-end overflow-hidden">
+                        <div
+                          className={`w-full transition-all ${
+                            isCurrent ? 'bg-[#b43e1b]' : 'bg-[#141619] group-hover:bg-[#b43e1b]'
+                          }`}
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                      <span
+                        className={`font-mono text-[10px] ${
+                          isCurrent ? 'font-bold text-[#b43e1b]' : 'text-[#525866]'
+                        }`}
+                      >
+                        {monthLabel}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Best Night Observatories Worldwide */}
           <div className="space-y-2.5">

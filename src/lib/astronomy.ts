@@ -456,3 +456,109 @@ export function formatHours(h: number): string {
   if (mins === 0) return `${hrs}h`;
   return `${hrs}h ${String(mins).padStart(2, '0')}m`;
 }
+
+export interface MonthlyVisibility {
+  month: number; // 1..12
+  dateStr: string;
+  darkHoursAboveMinAlt: number;
+  maxAltDeg: number;
+}
+
+/** 12-month seasonal visibility summary (evaluated on the 15th of each month) */
+export function computeAnnualVisibility(
+  raDegJ2000: number,
+  decDegJ2000: number,
+  latDeg: number,
+  lonDeg: number,
+  year: number,
+  minAltDeg = 30
+): MonthlyVisibility[] {
+  const out: MonthlyVisibility[] = [];
+  for (let m = 1; m <= 12; m++) {
+    const dStr = `${year}-${String(m).padStart(2, '0')}-15`;
+    const rep = computeVisibility(raDegJ2000, decDegJ2000, latDeg, lonDeg, dStr, minAltDeg);
+    out.push({
+      month: m,
+      dateStr: dStr,
+      darkHoursAboveMinAlt: rep.darkHoursAboveMinAlt,
+      maxAltDeg: rep.maxAltDeg,
+    });
+  }
+  return out;
+}
+
+const EXTRA_OFFLINE_CATALOG: Array<{ aliases: string[]; name: string; raDeg: number; decDeg: number }> = [
+  { aliases: ['m13', 'ngc 6205', 'hercules cluster'], name: 'M13 — Hercules Globular Cluster', raDeg: 250.4235, decDeg: 36.4613 },
+  { aliases: ['m45', 'pleiades', 'seven sisters'], name: 'M45 — Pleiades', raDeg: 56.75, decDeg: 24.1167 },
+  { aliases: ['m51', 'ngc 5194', 'whirlpool'], name: 'M51 — Whirlpool Galaxy', raDeg: 202.4696, decDeg: 47.1953 },
+  { aliases: ['m81', 'ngc 3031', 'bode'], name: 'M81 — Bode’s Galaxy', raDeg: 148.8882, decDeg: 69.0653 },
+  { aliases: ['m82', 'ngc 3034', 'cigar'], name: 'M82 — Cigar Galaxy', raDeg: 148.9685, decDeg: 69.6797 },
+  { aliases: ['m101', 'ngc 5457', 'pinwheel'], name: 'M101 — Pinwheel Galaxy', raDeg: 210.8024, decDeg: 54.3488 },
+  { aliases: ['m104', 'ngc 4594', 'sombrero'], name: 'M104 — Sombrero Galaxy', raDeg: 189.9976, decDeg: -11.6231 },
+  { aliases: ['betelgeuse', 'alpha ori'], name: 'Betelgeuse (α Orionis)', raDeg: 88.7929, decDeg: 7.4071 },
+  { aliases: ['rigel', 'beta ori'], name: 'Rigel (β Orionis)', raDeg: 78.6345, decDeg: -8.2016 },
+  { aliases: ['smc', 'small magellanic cloud'], name: 'Small Magellanic Cloud (SMC)', raDeg: 13.1866, decDeg: -72.8286 },
+  { aliases: ['cygnus a', 'cyg a', '3c 405'], name: 'Cygnus A (3C 405)', raDeg: 299.8682, decDeg: 40.7339 },
+  { aliases: ['ngc 1068', 'm77'], name: 'NGC 1068 (M77)', raDeg: 40.6696, decDeg: -0.0133 },
+  { aliases: ['ngc 1275', 'perseus a'], name: 'NGC 1275 (Perseus A)', raDeg: 49.9507, decDeg: 41.5117 },
+  { aliases: ['ngc 4993', 'gw170817'], name: 'NGC 4993 (GW170817 Host)', raDeg: 197.4487, decDeg: -23.3838 },
+  { aliases: ['v404 cyg', 'v404 cygni'], name: 'V404 Cygni', raDeg: 306.0159, decDeg: 33.8672 },
+  { aliases: ['ss 433', 'ss433'], name: 'SS 433', raDeg: 287.9565, decDeg: 4.9827 },
+  { aliases: ['eta car', 'eta carinae'], name: 'Eta Carinae', raDeg: 161.2648, decDeg: -59.6844 },
+  { aliases: ['omega cen', 'ngc 5139'], name: 'Omega Centauri (NGC 5139)', raDeg: 201.697, decDeg: -47.4795 },
+  { aliases: ['47 tuc', 'ngc 104'], name: '47 Tucanae (NGC 104)', raDeg: 6.0236, decDeg: -72.0813 },
+  { aliases: ['51 peg', '51 pegasi'], name: '51 Pegasi', raDeg: 344.3666, decDeg: 20.7688 },
+  { aliases: ['hr 8799', 'hr8799'], name: 'HR 8799', raDeg: 346.8696, decDeg: 21.1343 },
+];
+
+export function formatRaHMS(raDeg: number): string {
+  const norm = ((raDeg % 360) + 360) % 360;
+  const totalTenths = Math.round((norm / 15) * 36000) % 864000;
+  const h = Math.floor(totalTenths / 36000);
+  const m = Math.floor((totalTenths % 36000) / 600);
+  const s = (totalTenths % 600) / 10;
+  return `${String(h).padStart(2, '0')} ${String(m).padStart(2, '0')} ${s.toFixed(1).padStart(4, '0')}`;
+}
+
+export function formatDecDMS(decDeg: number): string {
+  const sign = decDeg < 0 ? '-' : '+';
+  const totalSec = Math.min(324000, Math.round(Math.abs(decDeg) * 3600));
+  const d = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${sign}${String(d).padStart(2, '0')} ${String(m).padStart(2, '0')} ${String(s).padStart(2, '0')}`;
+}
+
+/** Resolve any astronomical object name via instant local catalog + CDS Sesame (SIMBAD/NED/VizieR) */
+export async function resolveObjectName(
+  query: string
+): Promise<{ name: string; raDeg: number; decDeg: number; source: 'local' | 'sesame' } | null> {
+  const q = query.trim();
+  if (!q) return null;
+  const low = q.toLowerCase();
+
+  const preset = PRESET_TARGETS.find(
+    (p) => p.id === low || p.name.toLowerCase() === low || p.name.toLowerCase().split('—')[0].trim() === low
+  );
+  if (preset) return { name: preset.name, raDeg: preset.raDeg, decDeg: preset.decDeg, source: 'local' };
+
+  const local = EXTRA_OFFLINE_CATALOG.find(
+    (x) => x.name.toLowerCase() === low || x.aliases.some((a) => a === low)
+  );
+  if (local) return { name: local.name, raDeg: local.raDeg, decDeg: local.decDeg, source: 'local' };
+
+  try {
+    const url = `https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?${encodeURIComponent(q)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const text = await res.text();
+    const match = text.match(/%J\s+([+-]?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)/);
+    if (!match) return null;
+    const raDeg = Number.parseFloat(match[1]);
+    const decDeg = Number.parseFloat(match[2]);
+    if (!Number.isFinite(raDeg) || !Number.isFinite(decDeg)) return null;
+    return { name: q, raDeg, decDeg, source: 'sesame' };
+  } catch {
+    return null;
+  }
+}
