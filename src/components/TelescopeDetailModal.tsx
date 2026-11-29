@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { X, ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, ExternalLink, Terminal } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
-import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, type LangCode } from '../lib/i18n';
+import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import {
   formatTelescopeSummary,
   getLocalizedBand,
@@ -11,6 +11,8 @@ import {
   getLocalizedRole,
   getLocalizedSubType,
 } from '../lib/localizeData';
+import { buildTelescopePythonSnippet } from '../lib/pythonSnippets';
+import { PythonSnippetBox } from './PythonSnippetBox';
 
 interface Props {
   telescope: Telescope | null;
@@ -29,6 +31,12 @@ export function TelescopeDetailModal({
   onSelectCountry,
   onOpenVisibility,
 }: Props) {
+  const [showPython, setShowPython] = useState(false);
+
+  useEffect(() => {
+    setShowPython(false);
+  }, [telescope?.id]);
+
   useEffect(() => {
     if (!telescope) return;
     const prevOverflow = document.body.style.overflow;
@@ -281,6 +289,18 @@ export function TelescopeDetailModal({
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
+            <button
+              type="button"
+              onClick={() => setShowPython((v) => !v)}
+              className={`inline-flex items-center gap-1.5 border px-3.5 py-2 font-mono text-xs font-medium transition cursor-pointer ${
+                showPython
+                  ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+                  : 'border-[#141619] bg-white hover:bg-[#141619] hover:text-white text-[#141619]'
+              }`}
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              Python / Astroquery
+            </button>
             {telescope.wikipediaUrl && (
               <a
                 href={telescope.wikipediaUrl}
@@ -293,6 +313,15 @@ export function TelescopeDetailModal({
               </a>
             )}
           </div>
+
+          {showPython && (
+            <PythonSnippetBox
+              title={`${telescope.shortName || telescope.name} — Python`}
+              copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
+              copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+              code={buildTelescopePythonSnippet(telescope)}
+            />
+          )}
         </div>
       </aside>
     </div>

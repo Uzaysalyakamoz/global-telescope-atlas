@@ -32,10 +32,7 @@ export function SpectrumView({ telescopes, lang, onSelectBand }: Props) {
   return (
     <div className="space-y-6">
       <div className="border-y border-[#141619] py-4 space-y-3">
-        <div>
-          <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.spectrumTitle}</h2>
-          <p className="text-xs text-[#525866] mt-0.5">{ui.spectrumSubtitle}</p>
-        </div>
+        <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.spectrumTitle}</h2>
         <div className="grid grid-cols-13 h-6 border border-[#141619]">
           {SPECTRUM_INFO.map((s) => (
             <button

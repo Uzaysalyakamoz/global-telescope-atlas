@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Search } from 'lucide-react';
+import { ExternalLink, Search, Terminal } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import { ASTRONOMY_ORGANIZATIONS, type OrgKind } from '../data/organizations';
-import { getUi, type LangCode } from '../lib/i18n';
+import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import { formatOrgDescription, getLocalizedCountryName, getLocalizedOrgKind } from '../lib/localizeData';
+import { ARCHIVE_PYTHON_SNIPPETS } from '../lib/pythonSnippets';
+import { PythonSnippetBox } from './PythonSnippetBox';
 
 interface Props {
   telescopes: Telescope[];
@@ -20,6 +22,7 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | OrgKind>('all');
   const [uniOnly, setUniOnly] = useState(false);
+  const [openSnippetId, setOpenSnippetId] = useState<string | null>(null);
 
   const filteredOrgs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -60,11 +63,8 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
 
   return (
     <div className="space-y-8">
-      <div className="border-y border-[#141619] py-4 space-y-4">
-        <div>
-          <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.orgsTitle}</h2>
-          <p className="text-xs text-[#525866] mt-0.5">{ui.orgsSubtitle}</p>
-        </div>
+      <div className="border-y border-[#141619] py-3.5 space-y-3">
+        <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.orgsTitle}</h2>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
@@ -112,60 +112,78 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
             ? getLocalizedCountryName(org.hqCountryCode, lang, hqCountryObj.nameTr, hqCountryObj.nameEn)
             : org.hqCountryCode;
 
+          const pyCode = ARCHIVE_PYTHON_SNIPPETS[org.id];
+          const isPyOpen = openSnippetId === org.id;
+
           return (
-            <div key={org.id} className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-              <div className="md:col-span-3">
-                <div className="font-mono text-sm font-semibold text-[#b43e1b]">{org.acronym}</div>
-                <div className="text-xs font-semibold text-[#141619] mt-0.5">{org.name}</div>
-                <div className="font-mono text-[11px] text-[#525866] mt-1">
-                  {org.founded ? `${org.founded} · ` : ''}
-                  {org.hqCity}, {hqCountryName}
-                </div>
-              </div>
-
-              <div className="md:col-span-6 space-y-2">
-                <p className="text-xs text-[#262a33] leading-relaxed">{formatOrgDescription(org, lang, hqCountryName)}</p>
-                {org.subLinks && org.subLinks.length > 0 && (
-                  <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    {org.subLinks.map((lnk) => (
-                      <a
-                        key={lnk.label}
-                        href={lnk.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1d4ed8] hover:underline"
-                      >
-                        ↳ {lnk.label} <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    ))}
+            <div key={org.id} className="p-3.5 sm:p-4 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                <div className="md:col-span-3">
+                  <div className="font-mono text-sm font-semibold text-[#b43e1b]">{org.acronym}</div>
+                  <div className="text-xs font-semibold text-[#141619] mt-0.5">{org.name}</div>
+                  <div className="font-mono text-[11px] text-[#525866] mt-0.5">
+                    {org.founded ? `${org.founded} · ` : ''}
+                    {hqCountryName}
                   </div>
-                )}
-              </div>
-
-              <div className="md:col-span-3 flex flex-col md:items-end justify-between gap-2">
-                <span className="border border-[#d4cfc4] bg-[#f6f4ee] px-2 py-0.5 text-[10px] font-mono text-[#525866]">
-                  {getLocalizedOrgKind(org.kind, lang)}
-                </span>
-                <div className="flex items-center gap-1 font-mono text-[10px] text-[#525866]">
-                  {org.countryCodes.slice(0, 5).map((code) => (
-                    <span
-                      key={code}
-                      className="border border-[#e5e1d8] bg-[#f6f4ee] px-1 py-0.5"
-                      title={countryMap.get(code) ? getLocalizedCountryName(code, lang, countryMap.get(code)!.nameTr, countryMap.get(code)!.nameEn) : code}
-                    >
-                      {code}
-                    </span>
-                  ))}
                 </div>
-                <a
-                  href={org.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#141619] hover:text-[#b43e1b] underline underline-offset-2"
-                >
-                  {ui.officialSite} <ExternalLink className="h-3 w-3" />
-                </a>
+
+                <div className="md:col-span-6 space-y-1.5">
+                  <p className="text-xs text-[#262a33] leading-relaxed line-clamp-2">{formatOrgDescription(org, lang, hqCountryName)}</p>
+                  {org.subLinks && org.subLinks.length > 0 && (
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
+                      {org.subLinks.map((lnk) => (
+                        <a
+                          key={lnk.label}
+                          href={lnk.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1d4ed8] hover:underline"
+                        >
+                          ↳ {lnk.label} <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="md:col-span-3 flex flex-col md:items-end justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {pyCode && (
+                      <button
+                        type="button"
+                        onClick={() => setOpenSnippetId(isPyOpen ? null : org.id)}
+                        className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] transition cursor-pointer ${
+                          isPyOpen
+                            ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+                            : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
+                        }`}
+                      >
+                        <Terminal className="h-2.5 w-2.5 text-[#b43e1b]" />
+                        Python
+                      </button>
+                    )}
+                    <span className="border border-[#d4cfc4] bg-[#f6f4ee] px-2 py-0.5 text-[10px] font-mono text-[#525866]">
+                      {getLocalizedOrgKind(org.kind, lang)}
+                    </span>
+                  </div>
+                  <a
+                    href={org.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-[#141619] hover:text-[#b43e1b] underline underline-offset-2"
+                  >
+                    {ui.officialSite} <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
+              {pyCode && isPyOpen && (
+                <PythonSnippetBox
+                  title={`${org.acronym} — Python / Astroquery`}
+                  copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
+                  copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+                  code={pyCode}
+                />
+              )}
             </div>
           );
         })}

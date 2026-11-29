@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Search, ExternalLink, ChevronLeft, ChevronRight, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
+import { Search, ExternalLink, ChevronLeft, ChevronRight, X, LayoutGrid, Table as TableIcon, Terminal, Download } from 'lucide-react';
 import type {
   CountryRecord,
   DatasetMetadata,
@@ -16,6 +16,7 @@ import {
   getLangDir,
   getStatusLabel,
   getUi,
+  isTurkicLang,
   type LangCode,
 } from './lib/i18n';
 import {
@@ -24,7 +25,9 @@ import {
   getLocalizedCountryName,
   getLocalizedSubType,
 } from './lib/localizeData';
+import { buildCatalogPythonSnippet, downloadTelescopesCsv } from './lib/pythonSnippets';
 import { TelescopeDetailModal } from './components/TelescopeDetailModal';
+import { PythonSnippetBox } from './components/PythonSnippetBox';
 
 const WorldMapView = lazy(() => import('./components/WorldMapView').then((m) => ({ default: m.WorldMapView })));
 const CountriesView = lazy(() => import('./components/CountriesView').then((m) => ({ default: m.CountriesView })));
@@ -64,6 +67,7 @@ export default function App() {
   const [universitiesOnly, setUniversitiesOnly] = useState<boolean>(false);
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [showPythonExport, setShowPythonExport] = useState(false);
   const [page, setPage] = useState(1);
 
   // Retired Archive Filters
@@ -240,10 +244,9 @@ export default function App() {
               <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold tracking-tight text-[#141619]">
                 {ui.siteTitle}
               </h1>
-              <p className="text-xs text-[#525866] mt-1">{ui.siteSubtitle}</p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {metadata && (
                 <div className="hidden lg:flex items-center gap-3 font-mono text-[11px] text-[#525866] border-e border-[#d4cfc4] pe-3">
                   <span>
@@ -260,6 +263,26 @@ export default function App() {
                   </span>
                 </div>
               )}
+              <div className="inline-flex border border-[#141619] bg-white font-mono text-[11px]" role="group" aria-label="TR / EN">
+                <button
+                  type="button"
+                  onClick={() => setLang('tr')}
+                  className={`px-2 py-1.5 transition cursor-pointer ${
+                    lang === 'tr' ? 'bg-[#141619] text-[#f6f4ee] font-semibold' : 'text-[#525866] hover:text-[#141619]'
+                  }`}
+                >
+                  TR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-2 py-1.5 transition cursor-pointer ${
+                    lang === 'en' ? 'bg-[#141619] text-[#f6f4ee] font-semibold' : 'text-[#525866] hover:text-[#141619]'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value as LangCode)}
@@ -353,12 +376,9 @@ export default function App() {
           /* ======================== RETIRED / ARCHIVE TAB ======================== */
           <div className="space-y-5">
             <div className="border-y border-[#141619] py-4 space-y-3">
-              <div>
-                <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">
-                  {ui.retiredTitle} ({retired.length})
-                </h2>
-                <p className="text-xs text-[#525866] mt-0.5">{ui.retiredSubtitle}</p>
-              </div>
+              <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">
+                {ui.retiredTitle} ({retired.length})
+              </h2>
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
                   <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8b919e]" />
@@ -612,27 +632,70 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1 border border-[#d4cfc4] bg-white p-0.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => setViewMode('table')}
-                    className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
-                      viewMode === 'table' ? 'bg-[#141619] text-white' : 'text-[#525866]'
+                    type="button"
+                    onClick={() => setShowPythonExport((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                      showPythonExport
+                        ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+                        : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
                     }`}
                   >
-                    <TableIcon className="h-3.5 w-3.5" />
-                    {ui.ledgerView}
+                    <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
+                    Python
                   </button>
                   <button
-                    onClick={() => setViewMode('cards')}
-                    className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
-                      viewMode === 'cards' ? 'bg-[#141619] text-white' : 'text-[#525866]'
-                    }`}
+                    type="button"
+                    onClick={() => downloadTelescopesCsv(filteredTelescopes)}
+                    className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white hover:border-[#141619] px-2.5 py-1 font-mono text-[11px] text-[#141619] transition cursor-pointer"
                   >
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                    {ui.cardsView}
+                    <Download className="h-3.5 w-3.5" />
+                    CSV
                   </button>
+                  <div className="flex items-center gap-1 border border-[#d4cfc4] bg-white p-0.5">
+                    <button
+                      onClick={() => setViewMode('table')}
+                      className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
+                        viewMode === 'table' ? 'bg-[#141619] text-white' : 'text-[#525866]'
+                      }`}
+                    >
+                      <TableIcon className="h-3.5 w-3.5" />
+                      {ui.ledgerView}
+                    </button>
+                    <button
+                      onClick={() => setViewMode('cards')}
+                      className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
+                        viewMode === 'cards' ? 'bg-[#141619] text-white' : 'text-[#525866]'
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                      {ui.cardsView}
+                    </button>
+                  </div>
                 </div>
               </div>
+              {showPythonExport && (
+                <div className="pt-2">
+                  <PythonSnippetBox
+                    title="Python (pandas + astropy)"
+                    copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
+                    copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+                    code={buildCatalogPythonSnippet(
+                      {
+                        domain: domainFilter,
+                        category: categoryFilter,
+                        band: bandFilter,
+                        country: countryFilter,
+                        status: statusFilter,
+                        universitiesOnly,
+                        search,
+                      },
+                      filteredTelescopes.length
+                    )}
+                  />
+                </div>
+              )}
             </div>
 
             {filteredTelescopes.length === 0 ? (

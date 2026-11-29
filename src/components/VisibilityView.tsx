@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Compass, Sun, Moon, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Compass, Sun, Moon, Clock, AlertCircle, CheckCircle2, Terminal } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import {
   PRESET_TARGETS,
@@ -14,6 +14,8 @@ import {
 } from '../lib/astronomy';
 import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
 import { getLocalizedCountryName } from '../lib/localizeData';
+import { buildVisibilityPythonSnippet } from '../lib/pythonSnippets';
+import { PythonSnippetBox } from './PythonSnippetBox';
 
 const CYRILLIC_TURKIC = new Set<LangCode>(['kk', 'ky', 'tt', 'ba', 'cv', 'sah']);
 
@@ -236,6 +238,7 @@ export function VisibilityView({
   const [dateStr, setDateStr] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [minAlt, setMinAlt] = useState<number>(30);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [showPython, setShowPython] = useState(false);
 
   const activeObs = useMemo(
     () => (selectedObsId === 'custom' ? null : groundObservatories.find((t) => t.id === selectedObsId) || null),
@@ -333,11 +336,41 @@ export function VisibilityView({
   const moonCloseWarning = report ? report.moonIlluminationPct >= 15 && report.moonSeparationDeg < 30 : false;
 
   return (
-    <div className="space-y-6">
-      <div className="border-y border-[#141619] py-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#141619] py-3">
         <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.visibilityTitle}</h2>
-        <p className="text-xs text-[#525866] mt-0.5">{ui.visibilitySubtitle}</p>
+        <button
+          type="button"
+          onClick={() => setShowPython((v) => !v)}
+          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+            showPython
+              ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+              : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
+          }`}
+        >
+          <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
+          Python (Astropy)
+        </button>
       </div>
+
+      {showPython && validInputs && (
+        <PythonSnippetBox
+          title="Python (Astropy AltAz & Airmass)"
+          copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
+          copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+          code={buildVisibilityPythonSnippet({
+            targetName: displayTargetName,
+            raDeg: raDeg!,
+            decDeg: decDeg!,
+            obsName: activeObs ? activeObs.name : `${lat.toFixed(2)}, ${lon.toFixed(2)}`,
+            lat,
+            lon,
+            elevationMeters: activeObs?.location.elevationMeters ?? 0,
+            dateStr,
+            minAlt,
+          })}
+        />
+      )}
 
       {/* Input Controls Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

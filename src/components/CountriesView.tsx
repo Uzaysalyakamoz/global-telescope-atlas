@@ -44,12 +44,9 @@ export function CountriesView({ countries, lang, onSelectCountry }: Props) {
     <div className="space-y-6">
       <div className="border-y border-[#141619] py-4 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">
-              {ui.countriesTitle} ({countries.length})
-            </h2>
-            <p className="text-xs text-[#525866] mt-0.5">{ui.countriesSubtitle}</p>
-          </div>
+          <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">
+            {ui.countriesTitle} ({countries.length})
+          </h2>
           <label className="inline-flex items-center gap-2 text-xs text-[#141619] cursor-pointer">
             <input
               type="checkbox"
