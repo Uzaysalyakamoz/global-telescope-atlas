@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { X, ExternalLink, Terminal, Cloud } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
-import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, isTurkicLang, type LangCode } from '../lib/i18n';
+import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, type LangCode } from '../lib/i18n';
 import {
   formatTelescopeSummary,
+  getExtraUi,
   getLocalizedBand,
   getLocalizedCategory,
   getLocalizedCountryName,
@@ -128,7 +129,7 @@ export function TelescopeDetailModal({
             <div className="flex flex-wrap items-center gap-3 border border-[#d4cfc4] bg-white px-3.5 py-2 font-mono text-[11px] text-[#525866]">
               <Cloud className="h-3.5 w-3.5 text-[#1d4ed8]" />
               <span>
-                {isTurkicLang(lang) ? 'Bulut' : 'Cloud'}:{' '}
+                {getExtraUi(lang).cloud}:{' '}
                 <strong className={weather.cloudCoverPct <= 25 ? 'text-[#15803d]' : 'text-[#141619]'}>
                   {weather.cloudCoverPct}%
                 </strong>
@@ -137,10 +138,10 @@ export function TelescopeDetailModal({
                 <strong>{weather.temperatureC}°C</strong>
               </span>
               <span>
-                {isTurkicLang(lang) ? 'Nem' : 'RH'}: <strong>{weather.humidityPct}%</strong>
+                {getExtraUi(lang).humidity}: <strong>{weather.humidityPct}%</strong>
               </span>
               <span>
-                {isTurkicLang(lang) ? 'Rüzgar' : 'Wind'}: <strong>{weather.windKmh} km/h</strong>
+                {getExtraUi(lang).wind}: <strong>{weather.windKmh} km/h</strong>
               </span>
             </div>
           )}
@@ -347,8 +348,8 @@ export function TelescopeDetailModal({
           {showPython && (
             <PythonSnippetBox
               title={`${telescope.shortName || telescope.name} — Python`}
-              copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
-              copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+              copyLabel={getExtraUi(lang).copy}
+              copiedLabel={getExtraUi(lang).copied}
               code={buildTelescopePythonSnippet(telescope)}
             />
           )}

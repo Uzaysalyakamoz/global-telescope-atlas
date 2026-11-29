@@ -239,7 +239,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   zh: {
     segmented_tma: '拼接三反望远镜', ritchey_chretien: '里奇-克莱琴反射望远镜', wide_field_tma: '大视场三反望远镜',
-    reflecting_schmidt: '反射施密特光谱望远镜', wolter_xray: '沃尔特X射线望远镜', pair_conversion_gamma: '电子对转换伽马射线望远镜',
+    reflecting_schmidt: '反射施密特光谱望远镜', schmidt_photometer: '大视场施密特光度望远镜', wolter_xray: '沃尔特X射线望远镜', pair_conversion_gamma: '电子对转换伽马射线望远镜',
     wide_field_refractor: '大视场折射相机阵列', multi_band_space: '多波段空间天文台', solar_coronagraph: '空间太阳日冕仪',
     solar_euv: '极紫外太阳天文台', space_laser_interferometer: '空间激光干涉仪', lobster_eye_xray: '龙虾眼大视场X射线望远镜',
     segmented_ao: '拼接镜面自适应光学望远镜', optical_interferometer: '光学/红外干涉仪', segmented_rc: '拼接镜面反射望远镜',
@@ -265,7 +265,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   ar: {
     segmented_tma: 'تلسكوب ثلاثي المرايا مجزأ', ritchey_chretien: 'عاكس ريتشي-كريتيان', wide_field_tma: 'تلسكوب واسع المجال',
-    reflecting_schmidt: 'تلسكوب شميت الطيفي العاكس', wolter_xray: 'تلسكوب أشعة سينية ولتر', pair_conversion_gamma: 'تلسكوب أشعة غاما',
+    reflecting_schmidt: 'تلسكوب شميت الطيفي العاكس', schmidt_photometer: 'مقياس ضوئي شميت واسع المجال', wolter_xray: 'تلسكوب أشعة سينية ولتر', pair_conversion_gamma: 'تلسكوب أشعة غاما',
     wide_field_refractor: 'مصفوفة كاميرات واسعة المجال', multi_band_space: 'مرصد فضائي متعدد النطاقات', solar_coronagraph: 'مرصد إكليل شمسي فضائي',
     solar_euv: 'مرصد شمسي للأشعة فوق البنفسجية القصوى', space_laser_interferometer: 'مقياس تداخل ليزري فضائي', lobster_eye_xray: 'تلسكوب أشعة سينية واسع المجال',
     segmented_ao: 'مرآة مجزأة ببصريات تكيفية', optical_interferometer: 'مقياس تداخل بصري وتحت أحمر', segmented_rc: 'عاكس بمرآة مجزأة',
@@ -278,7 +278,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   it: {
     segmented_tma: 'Telescopio a tre specchi segmentato', ritchey_chretien: 'Riflettore Ritchey-Chrétien', wide_field_tma: 'Telescopio a grande campo',
-    reflecting_schmidt: 'Telescopio spettroscopico Schmidt a riflessione', wolter_xray: 'Telescopio a raggi X Wolter', pair_conversion_gamma: 'Telescopio a raggi gamma',
+    reflecting_schmidt: 'Telescopio spettroscopico Schmidt a riflessione', schmidt_photometer: 'Fotometro Schmidt a grande campo', wolter_xray: 'Telescopio a raggi X Wolter', pair_conversion_gamma: 'Telescopio a raggi gamma',
     wide_field_refractor: 'Array di fotocamere a grande campo', multi_band_space: 'Osservatorio spaziale multibanda', solar_coronagraph: 'Coronografo solare spaziale',
     solar_euv: 'Osservatorio solare EUV', space_laser_interferometer: 'Interferometro laser spaziale', lobster_eye_xray: 'Telescopio X a grande campo',
     segmented_ao: 'Specchio segmentato con ottica adattiva', optical_interferometer: 'Interferometro ottico / IR', segmented_rc: 'Riflettore a specchio segmentato',
@@ -291,7 +291,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   de: {
     segmented_tma: 'Segmentiertes Drei-Spiegel-Anastigmat', ritchey_chretien: 'Ritchey-Chrétien-Reflektor', wide_field_tma: 'Weitfeld-Teleskop',
-    reflecting_schmidt: 'Reflektierendes Schmidt-Spektroskopieteleskop', wolter_xray: 'Wolter-Röntgenteleskop', pair_conversion_gamma: 'Gammastrahlen-Teleskop',
+    reflecting_schmidt: 'Reflektierendes Schmidt-Spektroskopieteleskop', schmidt_photometer: 'Weitfeld-Schmidt-Photometer', wolter_xray: 'Wolter-Röntgenteleskop', pair_conversion_gamma: 'Gammastrahlen-Teleskop',
     wide_field_refractor: 'Weitfeld-Kamera-Array', multi_band_space: 'Multi-Wellenlängen-Weltraumobservatorium', solar_coronagraph: 'Weltraum-Sonnenkoronograph',
     solar_euv: 'Extrem-UV-Sonnenobservatorium', space_laser_interferometer: 'Weltraum-Laserinterferometer', lobster_eye_xray: 'Weitfeld-Röntgenteleskop',
     segmented_ao: 'Segmentiertes Adaptiv-Optik-Teleskop', optical_interferometer: 'Optisches / IR-Interferometer', segmented_rc: 'Segmentierter Reflektor',
@@ -304,7 +304,7 @@ const SUBTYPE_DICT: Record<string, Record<string, string>> = {
   },
   fr: {
     segmented_tma: 'Télescope segmenté à trois miroirs', ritchey_chretien: 'Réflecteur Ritchey-Chrétien', wide_field_tma: 'Télescope grand champ',
-    reflecting_schmidt: 'Télescope spectroscopique de Schmidt', wolter_xray: 'Télescope à rayons X Wolter', pair_conversion_gamma: 'Télescope à rayons gamma',
+    reflecting_schmidt: 'Télescope spectroscopique de Schmidt', schmidt_photometer: 'Photomètre de Schmidt grand champ', wolter_xray: 'Télescope à rayons X Wolter', pair_conversion_gamma: 'Télescope à rayons gamma',
     wide_field_refractor: 'Réseau de caméras grand champ', multi_band_space: 'Observatoire spatial multi-bande', solar_coronagraph: 'Coronographe solaire spatial',
     solar_euv: 'Observatoire solaire EUV', space_laser_interferometer: 'Interféromètre laser spatial', lobster_eye_xray: 'Télescope X grand champ',
     segmented_ao: 'Miroir segmenté à optique adaptative', optical_interferometer: 'Interféromètre optique / IR', segmented_rc: 'Réflecteur à miroir segmenté',
@@ -694,4 +694,43 @@ export function formatTelescopeSummary(t: Telescope, lang: LangCode, countryName
     case 'ur': return `${loc} میں واقع ${isSp ? 'خلائی' : 'زمینی'} ${cat} رصدگاہ${size}۔${areas ? ` تحقیق: ${areas}۔` : ''}`;
     default: return `${isSp ? 'Space-based' : 'Ground-based'} ${cat.toLowerCase()} observatory${size} at ${loc}.${areas ? ` Focus: ${areas}.` : ''}`;
   }
+}
+
+export interface ExtraUiLabels {
+  copy: string;
+  copied: string;
+  share: string;
+  linkCopied: string;
+  resolve: string;
+  resolvePlaceholder: string;
+  notFound: string;
+  compare: string;
+  seasonalTitle: string;
+  proposalTitle: string;
+  cycleCol: string;
+  monthsCol: string;
+  cloud: string;
+  humidity: string;
+  wind: string;
+}
+
+const EXTRA_UI_DICT: Record<string, ExtraUiLabels> = {
+  tr: { copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', linkCopied: 'Bağlantı Kopyalandı', resolve: 'Bul', resolvePlaceholder: 'Gökcismi adı ara (SIMBAD / Sesame: NGC 1275, V404 Cyg...)', notFound: 'Gökcismi bulunamadı.', compare: '+ Karşılaştır...', seasonalTitle: '12 Aylık Sezonluk Görünürlük', proposalTitle: 'Gözlem Teklifi (Call for Proposals) Dönemleri', cycleCol: 'Dönem / Sıklık', monthsCol: 'Tipik Aylar', cloud: 'Bulut', humidity: 'Nem', wind: 'Rüzgar' },
+  en: { copy: 'Copy', copied: 'Copied', share: 'Share', linkCopied: 'Link Copied', resolve: 'Resolve', resolvePlaceholder: 'Resolve object name (SIMBAD / Sesame: NGC 1275, V404 Cyg...)', notFound: 'Object not found.', compare: '+ Compare...', seasonalTitle: '12-Month Seasonal Visibility', proposalTitle: 'Observing Proposal Cycles (Call for Proposals)', cycleCol: 'Cycle / Cadence', monthsCol: 'Typical Months', cloud: 'Cloud', humidity: 'RH', wind: 'Wind' },
+  es: { copy: 'Copiar', copied: 'Copiado', share: 'Compartir', linkCopied: 'Enlace copiado', resolve: 'Buscar', resolvePlaceholder: 'Buscar objeto (SIMBAD / Sesame: NGC 1275, V404 Cyg...)', notFound: 'Objeto no encontrado.', compare: '+ Comparar...', seasonalTitle: 'Visibilidad Estacional (12 Meses)', proposalTitle: 'Ciclos de Propuestas de Observación', cycleCol: 'Ciclo / Frecuencia', monthsCol: 'Meses Típicos', cloud: 'Nubes', humidity: 'Humedad', wind: 'Viento' },
+  zh: { copy: '复制', copied: '已复制', share: '分享', linkCopied: '链接已复制', resolve: '解析', resolvePlaceholder: '搜索天体名称（SIMBAD / Sesame：NGC 1275...）', notFound: '未找到该天体。', compare: '+ 对比天文台...', seasonalTitle: '12个月季节性可见度', proposalTitle: '观测提案征集周期 (Call for Proposals)', cycleCol: '周期 / 频率', monthsCol: '常见月份', cloud: '云量', humidity: '湿度', wind: '风速' },
+  ru: { copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться', linkCopied: 'Ссылка скопирована', resolve: 'Найти', resolvePlaceholder: 'Поиск объекта (SIMBAD / Sesame: NGC 1275, V404 Cyg...)', notFound: 'Объект не найден.', compare: '+ Сравнить...', seasonalTitle: 'Сезонная видимость (12 месяцев)', proposalTitle: 'Циклы заявок на наблюдения (Call for Proposals)', cycleCol: 'Цикл / Периодичность', monthsCol: 'Обычные месяцы', cloud: 'Облачность', humidity: 'Влажность', wind: 'Ветер' },
+  ar: { copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة', linkCopied: 'تم نسخ الرابط', resolve: 'بحث', resolvePlaceholder: 'ابحث عن جرم سماوي (SIMBAD / Sesame: NGC 1275...)', notFound: 'لم يتم العثور على الجرم.', compare: '+ مقارنة...', seasonalTitle: 'الرؤية الموسمية (12 شهراً)', proposalTitle: 'دورات مقترحات الرصد الفلكي', cycleCol: 'الدورة / التكرار', monthsCol: 'الأشهر المعتادة', cloud: 'السحب', humidity: 'الرطوبة', wind: 'الرياح' },
+  de: { copy: 'Kopieren', copied: 'Kopiert', share: 'Teilen', linkCopied: 'Link kopiert', resolve: 'Suchen', resolvePlaceholder: 'Objekt auflösen (SIMBAD / Sesame: NGC 1275...)', notFound: 'Objekt nicht gefunden.', compare: '+ Vergleichen...', seasonalTitle: 'Saisonale Sichtbarkeit (12 Monate)', proposalTitle: 'Beobachtungsantrags-Zyklen (Call for Proposals)', cycleCol: 'Zyklus', monthsCol: 'Typische Monate', cloud: 'Wolken', humidity: 'Feuchte', wind: 'Wind' },
+  fr: { copy: 'Copier', copied: 'Copié', share: 'Partager', linkCopied: 'Lien copié', resolve: 'Chercher', resolvePlaceholder: 'Résoudre un objet (SIMBAD / Sesame : NGC 1275...)', notFound: 'Objet introuvable.', compare: '+ Comparer...', seasonalTitle: 'Visibilité saisonnière (12 mois)', proposalTitle: 'Cycles d’appels à propositions', cycleCol: 'Cycle / Fréquence', monthsCol: 'Mois typiques', cloud: 'Nuages', humidity: 'Humidité', wind: 'Vent' },
+  it: { copy: 'Copia', copied: 'Copiato', share: 'Condividi', linkCopied: 'Link copiato', resolve: 'Cerca', resolvePlaceholder: 'Cerca oggetto (SIMBAD / Sesame: NGC 1275...)', notFound: 'Oggetto non trovato.', compare: '+ Confronta...', seasonalTitle: 'Visibilità Stagionale (12 Mesi)', proposalTitle: 'Cicli di Proposte di Osservazione', cycleCol: 'Ciclo / Frequenza', monthsCol: 'Mesi Tipici', cloud: 'Nuvole', humidity: 'Umidità', wind: 'Vento' },
+  ja: { copy: 'コピー', copied: 'コピー済', share: '共有', linkCopied: 'リンクをコピーしました', resolve: '検索', resolvePlaceholder: '天体名を検索（SIMBAD / Sesame: NGC 1275...）', notFound: '天体が見つかりません。', compare: '+ 比較...', seasonalTitle: '12ヶ月間の季節可視性', proposalTitle: '観測提案公募サイクル (Call for Proposals)', cycleCol: 'サイクル', monthsCol: '主な時期', cloud: '雲量', humidity: '湿度', wind: '風速' },
+  ko: { copy: '복사', copied: '복사됨', share: '공유', linkCopied: '링크 복사됨', resolve: '검색', resolvePlaceholder: '천체 이름 검색 (SIMBAD / Sesame: NGC 1275...)', notFound: '천체를 찾을 수 없습니다.', compare: '+ 비교...', seasonalTitle: '12개월 계절별 관측 가능성', proposalTitle: '관측 제안서 공모 주기 (Call for Proposals)', cycleCol: '주기', monthsCol: '주요 월', cloud: '구름', humidity: '습도', wind: '풍속' },
+};
+
+export function getExtraUi(lang: LangCode): ExtraUiLabels {
+  if (EXTRA_UI_DICT[lang]) return EXTRA_UI_DICT[lang];
+  if (lang === 'ug') return EXTRA_UI_DICT.ar;
+  if (CYRILLIC_TURKIC.has(lang)) return EXTRA_UI_DICT.ru;
+  return LATIN_TURKIC.has(lang) ? EXTRA_UI_DICT.tr : EXTRA_UI_DICT.en;
 }

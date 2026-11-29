@@ -20,7 +20,7 @@ import {
   type ObservingPhase,
 } from '../lib/astronomy';
 import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
-import { getLocalizedCountryName } from '../lib/localizeData';
+import { getExtraUi, getLocalizedCountryName } from '../lib/localizeData';
 import { buildVisibilityPythonSnippet } from '../lib/pythonSnippets';
 import { fetchSiteWeather, type SiteWeather } from '../lib/weather';
 import { PythonSnippetBox } from './PythonSnippetBox';
@@ -389,7 +389,7 @@ export function VisibilityView({
     const res = await resolveObjectName(resolveQuery);
     setResolving(false);
     if (!res) {
-      setResolveMsg(isTurkicLang(lang) ? 'Gökcismi bulunamadı.' : 'Object not found.');
+      setResolveMsg(getExtraUi(lang).notFound);
       return;
     }
     setPresetId('resolved');
@@ -408,7 +408,7 @@ export function VisibilityView({
         url.searchParams.set('obs', selectedObsId);
         url.searchParams.delete('lat');
         url.searchParams.delete('lon');
-      } else {
+      } else if (Number.isFinite(lat) && Number.isFinite(lon)) {
         url.searchParams.delete('obs');
         url.searchParams.set('lat', String(lat.toFixed(4)));
         url.searchParams.set('lon', String(lon.toFixed(4)));
@@ -528,7 +528,7 @@ export function VisibilityView({
             className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white hover:border-[#141619] px-2.5 py-1 font-mono text-[11px] text-[#141619] transition cursor-pointer"
           >
             {copiedLink ? <Check className="h-3.5 w-3.5 text-[#15803d]" /> : <Share2 className="h-3.5 w-3.5" />}
-            {copiedLink ? (isTurkicLang(lang) ? 'Bağlantı Kopyalandı' : 'Link Copied') : isTurkicLang(lang) ? 'Paylaş' : 'Share'}
+            {copiedLink ? getExtraUi(lang).linkCopied : getExtraUi(lang).share}
           </button>
           <button
             type="button"
@@ -548,8 +548,8 @@ export function VisibilityView({
       {showPython && validInputs && (
         <PythonSnippetBox
           title="Python (Astropy AltAz & Airmass)"
-          copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
-          copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+          copyLabel={getExtraUi(lang).copy}
+          copiedLabel={getExtraUi(lang).copied}
           code={buildVisibilityPythonSnippet({
             targetName: displayTargetName,
             raDeg: raDeg!,
@@ -578,6 +578,7 @@ export function VisibilityView({
               className="border border-[#d4cfc4] bg-[#f6f4ee] px-2 py-1 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer max-w-[240px]"
             >
               <option value="custom">— {ui.visCustom} —</option>
+              {presetId === 'resolved' && <option value="resolved">{targetName}</option>}
               {PRESET_TARGETS.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -597,7 +598,7 @@ export function VisibilityView({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleResolveObject();
                 }}
-                placeholder={isTurkicLang(lang) ? 'Gökcismi adı ara (SIMBAD / Sesame: NGC 1275, V404 Cyg...)' : 'Resolve object name (SIMBAD / Sesame: NGC 1275, V404 Cyg...)'}
+                placeholder={getExtraUi(lang).resolvePlaceholder}
                 className="w-full border border-[#d4cfc4] bg-[#f6f4ee] ps-8 pe-2.5 py-1.5 text-xs text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
               />
             </div>
@@ -607,7 +608,7 @@ export function VisibilityView({
               disabled={resolving}
               className="border border-[#141619] bg-[#141619] text-[#f6f4ee] hover:bg-[#b43e1b] hover:border-[#b43e1b] disabled:opacity-50 px-2.5 py-1.5 font-mono text-[11px] transition cursor-pointer"
             >
-              {resolving ? '...' : isTurkicLang(lang) ? 'Bul' : 'Resolve'}
+              {resolving ? '...' : getExtraUi(lang).resolve}
             </button>
           </div>
           {resolveMsg && <div className="font-mono text-[10px] text-[#525866]">{resolveMsg}</div>}
@@ -862,7 +863,7 @@ export function VisibilityView({
                   aria-label="Compare Observatory"
                   className="border border-[#d4cfc4] bg-[#f6f4ee] px-1.5 py-0.5 text-[10px] text-[#141619] max-w-[170px]"
                 >
-                  <option value="">{isTurkicLang(lang) ? '+ Karşılaştır...' : '+ Compare...'}</option>
+                  <option value="">{getExtraUi(lang).compare}</option>
                   {groundObservatories
                     .filter((o) => o.source === 'curated' && o.id !== selectedObsId)
                     .map((o) => (
@@ -1057,9 +1058,7 @@ export function VisibilityView({
             <div className="border border-[#d4cfc4] bg-white p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs border-b border-[#efece4] pb-1.5">
                 <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[#141619]">
-                  {isTurkicLang(lang)
-                    ? `12 Aylık Sezonluk Görünürlük (${dateStr.slice(0, 4)} · >${minAlt}°)`
-                    : `12-Month Seasonal Visibility (${dateStr.slice(0, 4)} · >${minAlt}°)`}
+                  {getExtraUi(lang).seasonalTitle} ({dateStr.slice(0, 4)} · &gt;{minAlt}°)
                 </span>
                 <span className="font-mono text-[10px] text-[#525866]">{ui.visDarkHours}</span>
               </div>

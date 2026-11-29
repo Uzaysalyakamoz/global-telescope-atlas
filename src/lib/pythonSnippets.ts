@@ -48,6 +48,9 @@ export function buildCatalogPythonSnippet(filters: CatalogFilterState, matchCoun
     conds.push(`df["spectrumBands"].apply(lambda b: "${filters.band}" in (b or []))`);
   }
   if (filters.status !== 'all') conds.push(`(df["status"] == "${filters.status}")`);
+  if (filters.universitiesOnly) {
+    conds.push(`df["name"].str.contains("universit|college|caltech|mit|harvard|oxford|cambridge", case=False, na=False)`);
+  }
   if (filters.search.trim()) {
     const q = escPy(filters.search.trim());
     conds.push(`df["name"].str.contains("${q}", case=False, na=False, regex=False)`);
@@ -78,7 +81,7 @@ export function buildCatalogPythonSnippet(filters: CatalogFilterState, matchCoun
 /** Generate a telescope-specific Python snippet (EarthLocation + archive astroquery / pyvo if applicable) */
 export function buildTelescopePythonSnippet(t: Telescope): string {
   const id = t.id.toLowerCase();
-  const name = t.name.replace(/"/g, '\\"');
+  const name = escPyFStr(t.name);
   const lines: string[] = [
     `# ${t.name} — Python (Astropy / Astroquery)`,
   ];
@@ -259,7 +262,7 @@ export function buildVisibilityPythonSnippet(params: {
     `observable = (altaz.alt.deg >= ${params.minAlt}) & (sun_alt <= -18.0)`,
     `print(f"${safeTarget} @ ${safeObs} ({params.dateStr}):")`,
     'print(f"  Max Alt: {altaz.alt.deg.max():.2f} deg")',
-    `print(f"  Dark hours > ${params.minAlt} deg: {observable.sum() * (24/144):.2f} h")`,
+    `print(f"  Dark hours > ${params.minAlt} deg: {observable[:-1].sum() * (24/144):.2f} h")`,
   ].join('\n');
 }
 

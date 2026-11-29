@@ -16,10 +16,10 @@ import {
   getLangDir,
   getStatusLabel,
   getUi,
-  isTurkicLang,
   type LangCode,
 } from './lib/i18n';
 import {
+  getExtraUi,
   getLocalizedBand,
   getLocalizedCategory,
   getLocalizedCountryName,
@@ -697,8 +697,8 @@ export default function App() {
                 <div className="pt-2">
                   <PythonSnippetBox
                     title="Python (pandas + astropy)"
-                    copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
-                    copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+                    copyLabel={getExtraUi(lang).copy}
+                    copiedLabel={getExtraUi(lang).copied}
                     code={buildCatalogPythonSnippet(
                       {
                         domain: domainFilter,

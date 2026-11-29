@@ -4,7 +4,7 @@ import type { CountryRecord, Telescope } from '../types/telescope';
 import { ASTRONOMY_ORGANIZATIONS, type OrgKind } from '../data/organizations';
 import { PROPOSAL_CYCLES } from '../data/proposals';
 import { getUi, isTurkicLang, type LangCode } from '../lib/i18n';
-import { formatOrgDescription, getLocalizedCountryName, getLocalizedOrgKind } from '../lib/localizeData';
+import { formatOrgDescription, getExtraUi, getLocalizedCountryName, getLocalizedOrgKind } from '../lib/localizeData';
 import { ARCHIVE_PYTHON_SNIPPETS } from '../lib/pythonSnippets';
 import { PythonSnippetBox } from './PythonSnippetBox';
 
@@ -180,8 +180,8 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
               {pyCode && isPyOpen && (
                 <PythonSnippetBox
                   title={`${org.acronym} — Python / Astroquery`}
-                  copyLabel={isTurkicLang(lang) ? 'Kopyala' : 'Copy'}
-                  copiedLabel={isTurkicLang(lang) ? 'Kopyalandı' : 'Copied'}
+                  copyLabel={getExtraUi(lang).copy}
+                  copiedLabel={getExtraUi(lang).copied}
                   code={pyCode}
                 />
               )}
@@ -194,7 +194,7 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
         <div className="flex items-center gap-2 border-b border-[#141619] pb-2">
           <Calendar className="h-4 w-4 text-[#b43e1b]" />
           <h3 className="font-serif-editorial text-lg font-semibold text-[#141619]">
-            {isTurkicLang(lang) ? 'Gözlem Teklifi (Call for Proposals) Dönemleri' : 'Observing Proposal Cycles (Call for Proposals)'}
+            {getExtraUi(lang).proposalTitle}
           </h3>
         </div>
         <div className="overflow-x-auto border border-[#d4cfc4] bg-white">
@@ -203,8 +203,8 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
               <tr>
                 <th className="px-4 py-2">{ui.tabCatalog}</th>
                 <th className="px-3 py-2">{ui.tabSpectrum}</th>
-                <th className="px-3 py-2">{isTurkicLang(lang) ? 'Dönem / Sıklık' : 'Cycle / Cadence'}</th>
-                <th className="px-3 py-2">{isTurkicLang(lang) ? 'Tipik Aylar' : 'Typical Months'}</th>
+                <th className="px-3 py-2">{getExtraUi(lang).cycleCol}</th>
+                <th className="px-3 py-2">{getExtraUi(lang).monthsCol}</th>
                 <th className="px-3 py-2 text-end">{ui.website}</th>
               </tr>
             </thead>
