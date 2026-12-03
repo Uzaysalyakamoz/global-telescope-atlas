@@ -280,7 +280,10 @@ async function main() {
       countryCodes: inferredCountries,
       location: {
         siteName: wd.isSpace ? 'Orbit' : inferredCountries[0] || 'Global',
-        elevationMeters: wd.elevationMeters ?? null,
+        elevationMeters:
+          wd.elevationMeters != null && wd.elevationMeters > 5800
+            ? Math.round(wd.elevationMeters * 0.3048)
+            : (wd.elevationMeters ?? null),
         lat: wd.lat ?? null,
         lon: wd.lon ?? null,
         orbit: wd.isSpace ? 'Orbit' : undefined,

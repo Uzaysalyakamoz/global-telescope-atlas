@@ -11,6 +11,7 @@ import { getLocalizedCategory, getLocalizedOrbitBucket } from '../lib/localizeDa
 interface Props {
   telescopes: Telescope[];
   lang: LangCode;
+  theme?: 'light' | 'dark';
   onSelectTelescope: (t: Telescope) => void;
 }
 
@@ -23,7 +24,7 @@ const GRATICULE = geoGraticule10();
 const BASE_W = 1120;
 const BASE_H = 560;
 
-export function WorldMapView({ telescopes, lang, onSelectTelescope }: Props) {
+export function WorldMapView({ telescopes, lang, theme = 'light', onSelectTelescope }: Props) {
   const ui = getUi(lang);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -107,8 +108,10 @@ export function WorldMapView({ telescopes, lang, onSelectTelescope }: Props) {
     canvas.height = BASE_H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Daylight print parchment canvas
-    ctx.fillStyle = '#f6f4ee';
+    const isDark = theme === 'dark';
+
+    // Daylight parchment vs Night cartographic canvas
+    ctx.fillStyle = isDark ? '#0e1116' : '#f6f4ee';
     ctx.fillRect(0, 0, BASE_W, BASE_H);
 
     ctx.save();
@@ -121,25 +124,25 @@ export function WorldMapView({ telescopes, lang, onSelectTelescope }: Props) {
     // Ocean sphere
     ctx.beginPath();
     path({ type: 'Sphere' });
-    ctx.fillStyle = '#eef1f4';
+    ctx.fillStyle = isDark ? '#121821' : '#eef1f4';
     ctx.fill();
-    ctx.strokeStyle = '#9e9789';
+    ctx.strokeStyle = isDark ? '#3a4252' : '#9e9789';
     ctx.lineWidth = 1 / zoom;
     ctx.stroke();
 
     // Graticule lines
     ctx.beginPath();
     path(GRATICULE);
-    ctx.strokeStyle = 'rgba(20, 22, 25, 0.08)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(20, 22, 25, 0.08)';
     ctx.lineWidth = 0.6 / zoom;
     ctx.stroke();
 
-    // Landmass polygons (warm archival paper)
+    // Landmass polygons
     ctx.beginPath();
     path(WORLD_GEO);
-    ctx.fillStyle = '#e7e2d7';
+    ctx.fillStyle = isDark ? '#202733' : '#e7e2d7';
     ctx.fill();
-    ctx.strokeStyle = '#b4ada0';
+    ctx.strokeStyle = isDark ? '#3b4556' : '#b4ada0';
     ctx.lineWidth = 0.7 / zoom;
     ctx.stroke();
 
@@ -174,7 +177,7 @@ export function WorldMapView({ telescopes, lang, onSelectTelescope }: Props) {
     }
 
     ctx.restore();
-  }, [projectedPoints, projection, zoom, pan, hovered]);
+  }, [projectedPoints, projection, zoom, pan, hovered, theme]);
 
   const toMapCoords = useCallback(
     (clientX: number, clientY: number) => {

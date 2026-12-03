@@ -163,9 +163,13 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
                         Python
                       </button>
                     )}
-                    <span className="border border-[#d4cfc4] bg-[#f6f4ee] px-2 py-0.5 text-[10px] font-mono text-[#525866]">
+                    <button
+                      type="button"
+                      onClick={() => setKindFilter(kindFilter === org.kind ? 'all' : org.kind)}
+                      className="border border-[#d4cfc4] bg-[#f6f4ee] hover:border-[#141619] px-2 py-0.5 text-[10px] font-mono text-[#525866] transition cursor-pointer"
+                    >
                       {getLocalizedOrgKind(org.kind, lang)}
-                    </span>
+                    </button>
                   </div>
                   <a
                     href={org.website}

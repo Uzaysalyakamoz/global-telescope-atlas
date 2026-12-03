@@ -6,6 +6,7 @@
     background-color: #f6f4ee;
     color: #141619;
     font-feature-settings: "tnum" 1;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, .font-serif-editorial {
@@ -16,6 +17,16 @@
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid #b43e1b;
+    outline-offset: 2px;
+  }
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #c8c2b5 #f6f4ee;
 }
 
 ::-webkit-scrollbar {
@@ -30,4 +41,100 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #9e9789;
+}
+
+/* ======================== EDITORIAL NIGHT MODE (DARK THEME) ======================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: #3a4252 #0e1116;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0e1116;
+  color: #edeae2;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0e1116;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3a4252;
+}
+
+/* Surfaces & Paper Backgrounds */
+html[data-theme="dark"] .bg-\[\#f6f4ee\] {
+  background-color: #0e1116 !important;
+}
+html[data-theme="dark"] .bg-white {
+  background-color: #161b22 !important;
+}
+html[data-theme="dark"] .hover\:bg-\[\#f6f4ee\]:hover {
+  background-color: #1e2530 !important;
+}
+html[data-theme="dark"] .bg-\[\#141619\] {
+  background-color: #edeae2 !important;
+}
+html[data-theme="dark"] .bg-\[\#141619\].text-\[\#f6f4ee\],
+html[data-theme="dark"] .bg-\[\#141619\].text-white {
+  color: #0e1116 !important;
+}
+html[data-theme="dark"] .hover\:bg-\[\#141619\]:hover {
+  background-color: #edeae2 !important;
+  color: #0e1116 !important;
+}
+html[data-theme="dark"] .bg-\[\#efece4\] {
+  background-color: #212834 !important;
+}
+html[data-theme="dark"] .bg-\[\#d4cfc4\] {
+  background-color: #2b3340 !important;
+}
+
+/* Ink & Muted Text */
+html[data-theme="dark"] .text-\[\#141619\] {
+  color: #edeae2 !important;
+}
+html[data-theme="dark"] .text-\[\#262a33\] {
+  color: #d6d3cb !important;
+}
+html[data-theme="dark"] .text-\[\#525866\] {
+  color: #9ba3b4 !important;
+}
+html[data-theme="dark"] .text-\[\#6c7280\],
+html[data-theme="dark"] .text-\[\#8b919e\] {
+  color: #7c8596 !important;
+}
+html[data-theme="dark"] .hover\:text-\[\#141619\]:hover {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .text-\[\#b43e1b\] {
+  color: #e87a52 !important;
+}
+html[data-theme="dark"] .text-\[\#1d4ed8\] {
+  color: #60a5fa !important;
+}
+html[data-theme="dark"] .text-\[\#15803d\] {
+  color: #4ade80 !important;
+}
+
+/* Borders & Dividers */
+html[data-theme="dark"] .border-\[\#141619\] {
+  border-color: #4a5568 !important;
+}
+html[data-theme="dark"] .border-\[\#d4cfc4\],
+html[data-theme="dark"] .border-\[\#e5e1d8\],
+html[data-theme="dark"] .border-\[\#efece4\] {
+  border-color: #2b3340 !important;
+}
+html[data-theme="dark"] .divide-\[\#e5e1d8\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#efece4\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#d4cfc4\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #252c37 !important;
+}
+
+/* SVG Chart Text in Night Mode */
+html[data-theme="dark"] .fill-\[\#525866\] {
+  fill: #9ba3b4 !important;
+}
+html[data-theme="dark"] .fill-\[\#8b919e\] {
+  fill: #7c8596 !important;
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Search, ExternalLink, ChevronLeft, ChevronRight, X, LayoutGrid, Table as TableIcon, Terminal, Download } from 'lucide-react';
+import { Search, ExternalLink, ChevronLeft, ChevronRight, X, LayoutGrid, Table as TableIcon, Terminal, Download, Sun, Moon } from 'lucide-react';
 import type {
   CountryRecord,
   DatasetMetadata,
@@ -74,6 +74,14 @@ export default function App() {
     return null;
   });
 
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem('gta-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    }
+    return 'light';
+  });
+
   // Active Catalog Filters
   const [search, setSearch] = useState('');
   const [domainFilter, setDomainFilter] = useState<'all' | 'ground' | 'space'>('all');
@@ -94,6 +102,15 @@ export default function App() {
 
   const ui = getUi(lang);
   const dir = getLangDir(lang);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem('gta-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -248,6 +265,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const jumpToCategory = (cat: TelescopeCategory) => {
+    setCategoryFilter(cat);
+    setPage(1);
+    setActiveTab('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const searchInstitution = (q: string) => {
+    setSearch(q);
+    setPage(1);
+    setActiveTab('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const activeCountryObj = countryFilter !== 'all' ? countryMap.get(countryFilter) : null;
   const turkicLangs = LANGUAGES.filter((l) => l.group === 'turkic');
   const worldLangs = LANGUAGES.filter((l) => l.group === 'world20');
@@ -267,20 +298,45 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-2.5">
               {metadata && (
                 <div className="hidden lg:flex items-center gap-3 font-mono text-[11px] text-[#525866] border-e border-[#d4cfc4] pe-3">
-                  <span>
+                  <button
+                    type="button"
+                    onClick={() => { resetFilters(); setActiveTab('catalog'); }}
+                    className="hover:text-[#141619] hover:underline cursor-pointer transition"
+                  >
                     <strong className="text-[#141619]">{metadata.totalTelescopes.toLocaleString(lang)}</strong> {ui.statTotal}
-                  </span>
-                  <span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setDomainFilter('ground'); setPage(1); setActiveTab('catalog'); }}
+                    className="hover:text-[#141619] hover:underline cursor-pointer transition"
+                  >
                     <strong className="text-[#141619]">{metadata.groundCount.toLocaleString(lang)}</strong> {ui.statGround}
-                  </span>
-                  <span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setDomainFilter('space'); setPage(1); setActiveTab('catalog'); }}
+                    className="hover:text-[#b43e1b] hover:underline cursor-pointer transition"
+                  >
                     <strong className="text-[#b43e1b]">{metadata.spaceCount.toLocaleString(lang)}</strong> {ui.statSpace}
-                  </span>
-                  <span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('countries')}
+                    className="hover:text-[#141619] hover:underline cursor-pointer transition"
+                  >
                     <strong className="text-[#141619]">{metadata.totalCountries}</strong> {ui.statCountries}
-                  </span>
+                  </button>
                 </div>
               )}
+              <button
+                type="button"
+                onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                title={theme === 'dark' ? 'Light / Gündüz' : 'Dark / Gece'}
+                className="inline-flex items-center justify-center border border-[#141619] bg-white px-2 py-1.5 text-[#141619] hover:bg-[#141619] hover:text-[#f6f4ee] transition cursor-pointer"
+              >
+                {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </button>
               <div className="inline-flex border border-[#141619] bg-white font-mono text-[11px]" role="group" aria-label="TR / EN">
                 <button
                   type="button"
@@ -361,7 +417,7 @@ export default function App() {
           <div className="border border-[#b43e1b] bg-white p-5 text-sm text-[#b43e1b]">{error}</div>
         ) : activeTab === 'map' ? (
           <Suspense fallback={<div className="py-16 text-center font-mono text-xs text-[#525866]">{ui.loading}</div>}>
-            <WorldMapView telescopes={telescopes} lang={lang} onSelectTelescope={setSelectedTelescope} />
+            <WorldMapView telescopes={telescopes} lang={lang} theme={theme} onSelectTelescope={setSelectedTelescope} />
           </Suspense>
         ) : activeTab === 'visibility' ? (
           <Suspense fallback={<div className="py-16 text-center font-mono text-xs text-[#525866]">{ui.loading}</div>}>
@@ -758,19 +814,73 @@ export default function App() {
                             ) : null}
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
-                            <span className={`border px-1.5 py-0.5 font-mono text-[10px] ${cat.badge}`}>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCategoryFilter(t.category);
+                                setPage(1);
+                              }}
+                              className={`border px-1.5 py-0.5 font-mono text-[10px] hover:border-[#141619] transition cursor-pointer ${cat.badge}`}
+                            >
                               {getLocalizedCategory(t.category, lang)}
-                            </span>
+                            </button>
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap font-mono text-[11px] text-[#525866]">
-                            {t.countryCodes.slice(0, 3).join(', ') || (t.domain === 'space' ? ui.space : '—')}
+                            {t.countryCodes.length > 0 ? (
+                              <span className="inline-flex flex-wrap gap-1">
+                                {t.countryCodes.slice(0, 3).map((code, ci) => (
+                                  <button
+                                    key={code}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setCountryFilter(code);
+                                      setPage(1);
+                                    }}
+                                    className="hover:text-[#b43e1b] hover:underline cursor-pointer"
+                                  >
+                                    {code}
+                                    {ci < Math.min(t.countryCodes.length, 3) - 1 ? ',' : ''}
+                                  </button>
+                                ))}
+                              </span>
+                            ) : t.domain === 'space' ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDomainFilter('space');
+                                  setPage(1);
+                                }}
+                                className="hover:text-[#b43e1b] hover:underline cursor-pointer"
+                              >
+                                {ui.space}
+                              </button>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                           <td className="px-3 py-2.5 text-[#141619] max-w-[170px] truncate">{t.sizeLabel || '—'}</td>
                           <td className="px-3 py-2.5 font-mono text-[#b43e1b] whitespace-nowrap">
                             {t.frequencyRange || '—'}
                           </td>
                           <td className="px-3 py-2.5 text-[#525866] max-w-[170px] truncate">
-                            {t.operator || t.parentOrg || '—'}
+                            {t.operator || t.parentOrg ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSearch(t.operator || t.parentOrg || '');
+                                  setPage(1);
+                                }}
+                                className="max-w-full truncate text-start hover:text-[#b43e1b] hover:underline cursor-pointer"
+                              >
+                                {t.operator || t.parentOrg}
+                              </button>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap">
                             {t.website ? (
@@ -805,9 +915,17 @@ export default function App() {
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                          <span className={`border px-1.5 py-0.5 ${cat.badge}`}>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCategoryFilter(t.category);
+                              setPage(1);
+                            }}
+                            className={`border px-1.5 py-0.5 hover:border-[#141619] transition cursor-pointer ${cat.badge}`}
+                          >
                             {getLocalizedCategory(t.category, lang)}
-                          </span>
+                          </button>
                           <span className="inline-flex items-center gap-1 text-[#525866]">
                             <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[t.status]}`} />
                             {t.domain === 'space' ? ui.space : ui.ground}
@@ -821,7 +939,31 @@ export default function App() {
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-2 border-t border-[#efece4] font-mono text-[11px] text-[#525866]">
-                        <span>{t.countryCodes.slice(0, 3).join(', ') || (t.domain === 'space' ? ui.space : '—')}</span>
+                        <span>
+                          {t.countryCodes.length > 0 ? (
+                            <span className="inline-flex flex-wrap gap-1">
+                              {t.countryCodes.slice(0, 3).map((code, ci) => (
+                                <button
+                                  key={code}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setCountryFilter(code);
+                                    setPage(1);
+                                  }}
+                                  className="hover:text-[#b43e1b] hover:underline cursor-pointer"
+                                >
+                                  {code}
+                                  {ci < Math.min(t.countryCodes.length, 3) - 1 ? ',' : ''}
+                                </button>
+                              ))}
+                            </span>
+                          ) : t.domain === 'space' ? (
+                            ui.space
+                          ) : (
+                            '—'
+                          )}
+                        </span>
                         {t.website && (
                           <a
                             href={t.website}
@@ -882,6 +1024,9 @@ export default function App() {
         lang={lang}
         onClose={() => setSelectedTelescope(null)}
         onSelectCountry={jumpToCountry}
+        onSelectCategory={jumpToCategory}
+        onSelectBand={jumpToBand}
+        onSearchInstitution={searchInstitution}
         onOpenVisibility={(obsId) => {
           setVisibilityObsId(obsId);
           setActiveTab('visibility');

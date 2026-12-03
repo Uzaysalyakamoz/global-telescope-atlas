@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, ExternalLink, Terminal, Cloud } from 'lucide-react';
-import type { CountryRecord, Telescope } from '../types/telescope';
+import type { CountryRecord, SpectrumBand, Telescope, TelescopeCategory } from '../types/telescope';
 import { CATEGORY_META, SPECTRUM_INFO, STATUS_DOT, getStatusLabel, getUi, type LangCode } from '../lib/i18n';
 import {
   formatTelescopeSummary,
@@ -22,6 +22,9 @@ interface Props {
   lang: LangCode;
   onClose: () => void;
   onSelectCountry: (code: string) => void;
+  onSelectCategory?: (cat: TelescopeCategory) => void;
+  onSelectBand?: (band: SpectrumBand) => void;
+  onSearchInstitution?: (q: string) => void;
   onOpenVisibility?: (observatoryId: string) => void;
 }
 
@@ -31,6 +34,9 @@ export function TelescopeDetailModal({
   lang,
   onClose,
   onSelectCountry,
+  onSelectCategory,
+  onSelectBand,
+  onSearchInstitution,
   onOpenVisibility,
 }: Props) {
   const [showPython, setShowPython] = useState(false);
@@ -93,9 +99,22 @@ export function TelescopeDetailModal({
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#141619] bg-[#f6f4ee] px-6 py-5">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span className={`border px-1.5 py-0.5 font-medium ${cat.badge}`}>
-                {getLocalizedCategory(telescope.category, lang)}
-              </span>
+              {onSelectCategory ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCategory(telescope.category);
+                    onClose();
+                  }}
+                  className={`border px-1.5 py-0.5 font-medium hover:border-[#141619] transition cursor-pointer ${cat.badge}`}
+                >
+                  {getLocalizedCategory(telescope.category, lang)}
+                </button>
+              ) : (
+                <span className={`border px-1.5 py-0.5 font-medium ${cat.badge}`}>
+                  {getLocalizedCategory(telescope.category, lang)}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 text-[#525866]">
                 <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[telescope.status]}`} />
                 {statusLabel}
@@ -186,9 +205,41 @@ export function TelescopeDetailModal({
               <div className="grid grid-cols-3 gap-2 px-4 py-2.5">
                 <dt className="font-mono text-[11px] uppercase text-[#525866]">{ui.institution}</dt>
                 <dd className="col-span-2 text-[#141619]">
-                  {telescope.parentOrg && <div className="font-medium">{telescope.parentOrg}</div>}
+                  {telescope.parentOrg && (
+                    <div>
+                      {onSearchInstitution ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSearchInstitution(telescope.parentOrg!);
+                            onClose();
+                          }}
+                          className="font-medium text-start hover:text-[#b43e1b] hover:underline cursor-pointer"
+                        >
+                          {telescope.parentOrg}
+                        </button>
+                      ) : (
+                        <span className="font-medium">{telescope.parentOrg}</span>
+                      )}
+                    </div>
+                  )}
                   {telescope.operator && telescope.operator !== telescope.parentOrg && (
-                    <div className="text-[#525866]">{telescope.operator}</div>
+                    <div>
+                      {onSearchInstitution ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSearchInstitution(telescope.operator!);
+                            onClose();
+                          }}
+                          className="text-[#525866] text-start hover:text-[#b43e1b] hover:underline cursor-pointer"
+                        >
+                          {telescope.operator}
+                        </button>
+                      ) : (
+                        <span className="text-[#525866]">{telescope.operator}</span>
+                      )}
+                    </div>
                   )}
                 </dd>
               </div>
@@ -214,7 +265,20 @@ export function TelescopeDetailModal({
               <div className="flex flex-wrap gap-1.5">
                 {telescope.spectrumBands.map((b) => {
                   const info = SPECTRUM_INFO.find((s) => s.band === b);
-                  return (
+                  return onSelectBand ? (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => {
+                        onSelectBand(b);
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white hover:border-[#141619] px-2.5 py-1 text-xs text-[#141619] transition cursor-pointer"
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: info?.swatch || '#141619' }} />
+                      {getLocalizedBand(b, lang)}
+                    </button>
+                  ) : (
                     <span
                       key={b}
                       className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white px-2.5 py-1 text-xs text-[#141619]"
