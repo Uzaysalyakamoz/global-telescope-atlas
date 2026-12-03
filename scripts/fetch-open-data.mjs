@@ -67,7 +67,9 @@ SELECT DISTINCT ?item ?itemLabel ?itemLabelTr ?countryCode ?coord ?website ?oper
     ?operator rdfs:label ?operatorLabel .
     FILTER(LANG(?operatorLabel) = "en")
   }
-  OPTIONAL { ?item wdt:P2044 ?elevation . }
+  OPTIONAL {
+    ?item p:P2044/psn:P2044/wikibase:quantityAmount ?elevation .
+  }
   OPTIONAL { ?item wdt:P571 ?inception . }
   OPTIONAL { ?item wdt:P717 ?mpcCode . }
   OPTIONAL {
@@ -106,7 +108,9 @@ SELECT DISTINCT ?item ?itemLabel ?itemLabelTr ?typeLabel ?countryCode ?coord ?di
     ?country wdt:P297 ?countryCode .
   }
   OPTIONAL { ?item wdt:P625 ?coord . }
-  OPTIONAL { ?item wdt:P2386 ?diameter . }
+  OPTIONAL {
+    ?item p:P2386/psn:P2386/wikibase:quantityAmount ?diameter .
+  }
   OPTIONAL { ?item wdt:P856 ?website . }
   OPTIONAL {
     ?item wdt:P137 ?operator .

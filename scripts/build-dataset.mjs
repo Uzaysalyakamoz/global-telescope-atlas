@@ -60,7 +60,7 @@ function classifyFromText(name, types = [], isSpace = false) {
     return { category: 'uv', spectrumBands: ['uv'], frequencyRange: '750 THz – 30 PHz', wavelengthRange: '10 nm – 400 nm', researchAreas: ['galaxies'] };
   }
   // Catch solar radio telescopes / radioheliographs BEFORE optical solar rule
-  if (/\b(radioheliograph|solar radio|radio.*solar|radiotelescope|radio|(?:sub)?millimet(?:er|re)s?|vlbi|alma|vla|vlba|lofar|ska-mid|ska-low|gmrt|effelsberg|parkes|meerkat|askap|chime|arecibo|noema|iram|jcmt|apex|spt|atacama cosmology telescope)\b/i.test(blob)) {
+  if (/\b(radioheliograph|solar radio|radio.*solar|radiotelescope|radio|(?:sub)?millimet(?:er|re)s?|vlbi|alma|vla|vlba|lofar|ska-mid|ska-low|gmrt|effelsberg|parkes|meerkat|askap|chime|arecibo|noema|iram|jcmt|apex|spt|ovro|atacama cosmology telescope)\b/i.test(blob)) {
     const isSubmm = /\b((?:sub)?millimet(?:er|re)s?|alma|noema|jcmt|apex|spt|atacama cosmology telescope|planck space)\b/i.test(blob);
     return {
       category: 'radio',
@@ -164,6 +164,31 @@ async function readJsonSafe(filePath) {
   }
 }
 
+function formatApertureLabel(meters) {
+  if (meters == null || !Number.isFinite(meters) || meters <= 0) return undefined;
+  if (meters >= 10) return `${Math.round(meters * 10) / 10} m`;
+  if (meters >= 1) return `${Math.round(meters * 100) / 100} m`;
+  if (meters >= 0.1) return `${Math.round(meters * 1000) / 10} cm`;
+  return `${Math.round(meters * 1000)} mm`;
+}
+
+function sanitizeWikidataAperture(rawMeters, category) {
+  if (rawMeters == null || !Number.isFinite(rawMeters) || rawMeters <= 0) {
+    return { apertureMeters: null, sizeLabel: undefined };
+  }
+  // Interferometric baselines (> 600 m for radio, e.g. 21 km or 1000 km) are NOT collecting dish diameters
+  if (category === 'radio' && rawMeters > 600) {
+    const km = rawMeters >= 1000 ? `${Math.round((rawMeters / 1000) * 10) / 10} km baseline` : `${Math.round(rawMeters)} m baseline`;
+    return { apertureMeters: null, sizeLabel: km };
+  }
+  // No single optical/IR/solar/X-ray/UV mirror exceeds 50 m (ELT is 39.3 m)
+  if (category !== 'radio' && rawMeters > 50) {
+    return { apertureMeters: null, sizeLabel: undefined };
+  }
+  const rounded = rawMeters >= 10 ? Math.round(rawMeters * 10) / 10 : Math.round(rawMeters * 1000) / 1000;
+  return { apertureMeters: rounded, sizeLabel: formatApertureLabel(rounded) };
+}
+
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
 
@@ -176,7 +201,15 @@ async function main() {
   const activeList = [];
   const retiredList = [];
 
-  const seenWikidata = new Set();
+  const seenWikidata = new Set([
+    // Alternate Wikidata QIDs for curated flagships (prevent duplicate rows)
+    'Q1827255',  // FAST
+    'Q1544579',  // Green Bank Telescope
+    'Q41804148', // Parkes Radio Telescope
+    'Q635105',   // Extremely Large Telescope
+    'Q652252',   // Giant Magellan Telescope
+    'Q45732',    // MAGIC Telescopes
+  ]);
   const seenMpc = new Set();
   const seenNames = new Set();
   const excludedSubstrings = [];
@@ -236,6 +269,8 @@ async function main() {
     const cls = classifyFromText(wd.name, wd.types, isSpaceFixed);
     const isHist = isHistoricalEntry(wd.name, wd.types, wd.year, wd.mpcCode);
 
+    const { apertureMeters: wdAperture, sizeLabel: wdSizeLabel } = sanitizeWikidataAperture(wd.diameterMeters, cls.category);
+
     const record = {
       id: `wd-${wd.wikidataId.toLowerCase()}`,
       name: wd.name,
@@ -250,8 +285,8 @@ async function main() {
         lon: wd.lon ?? null,
         orbit: wd.isSpace ? 'Orbit' : undefined,
       },
-      apertureMeters: wd.diameterMeters ?? null,
-      sizeLabel: wd.diameterMeters ? `${wd.diameterMeters} m` : undefined,
+      apertureMeters: wdAperture,
+      sizeLabel: wdSizeLabel,
       spectrumBands: cls.spectrumBands,
       frequencyRange: cls.frequencyRange,
       wavelengthRange: cls.wavelengthRange,
