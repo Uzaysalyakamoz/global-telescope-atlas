@@ -285,17 +285,25 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f6f4ee] text-[#141619]">
-      {/* Editorial Masthead */}
-      <header className="border-b-2 border-[#141619] bg-[#f6f4ee]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div>
-              <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold tracking-tight text-[#141619]">
+      {/* Editorial Masthead (Sticky & Compact) */}
+      <header className="sticky top-0 z-30 border-b border-[#141619] bg-[#f6f4ee]/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-3 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                resetFilters();
+                setActiveTab('catalog');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-start cursor-pointer group"
+            >
+              <h1 className="font-serif-editorial text-xl sm:text-2xl font-bold tracking-tight text-[#141619] group-hover:text-[#b43e1b] transition">
                 {ui.siteTitle}
               </h1>
-            </div>
+            </button>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {metadata && (
                 <div className="hidden lg:flex items-center gap-3 font-mono text-[11px] text-[#525866] border-e border-[#d4cfc4] pe-3">
                   <button
@@ -333,15 +341,15 @@ export default function App() {
                 onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
                 aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
                 title={theme === 'dark' ? 'Light / Gündüz' : 'Dark / Gece'}
-                className="inline-flex items-center justify-center border border-[#141619] bg-white px-2 py-1.5 text-[#141619] hover:bg-[#141619] hover:text-[#f6f4ee] transition cursor-pointer"
+                className="inline-flex items-center justify-center h-7 w-7 border border-[#141619] bg-white text-[#141619] hover:bg-[#141619] hover:text-[#f6f4ee] transition cursor-pointer"
               >
                 {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
               </button>
-              <div className="inline-flex border border-[#141619] bg-white font-mono text-[11px]" role="group" aria-label="TR / EN">
+              <div className="inline-flex h-7 border border-[#141619] bg-white font-mono text-[11px]" role="group" aria-label="TR / EN">
                 <button
                   type="button"
                   onClick={() => setLang('tr')}
-                  className={`px-2 py-1.5 transition cursor-pointer ${
+                  className={`px-2 transition cursor-pointer ${
                     lang === 'tr' ? 'bg-[#141619] text-[#f6f4ee] font-semibold' : 'text-[#525866] hover:text-[#141619]'
                   }`}
                 >
@@ -350,7 +358,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setLang('en')}
-                  className={`px-2 py-1.5 transition cursor-pointer ${
+                  className={`px-2 transition cursor-pointer ${
                     lang === 'en' ? 'bg-[#141619] text-[#f6f4ee] font-semibold' : 'text-[#525866] hover:text-[#141619]'
                   }`}
                 >
@@ -361,7 +369,7 @@ export default function App() {
                 value={lang}
                 onChange={(e) => setLang(e.target.value as LangCode)}
                 aria-label="Language"
-                className="border border-[#141619] bg-white px-2.5 py-1.5 text-xs font-medium text-[#141619] focus:outline-none cursor-pointer"
+                className="h-7 border border-[#141619] bg-white px-2 text-xs font-medium text-[#141619] focus:outline-none cursor-pointer"
               >
                 <optgroup label={`${ui.turkicGroup} (${turkicLangs.length})`}>
                   {turkicLangs.map((l) => (
@@ -381,7 +389,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="mt-4 flex items-center gap-6 overflow-x-auto border-t border-[#d4cfc4] pt-3">
+          <nav className="mt-2.5 flex items-center gap-5 overflow-x-auto no-scrollbar border-t border-[#d4cfc4] pt-2">
             {[
               { id: 'catalog' as Tab, label: ui.tabCatalog },
               { id: 'map' as Tab, label: ui.tabMap },
@@ -448,23 +456,33 @@ export default function App() {
           </Suspense>
         ) : activeTab === 'retired' ? (
           /* ======================== RETIRED / ARCHIVE TAB ======================== */
-          <div className="space-y-5">
-            <div className="border-y border-[#141619] py-4 space-y-3">
-              <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">
-                {ui.retiredTitle} ({retired.length})
+          <div className="space-y-4">
+            <div className="border border-[#d4cfc4] bg-white p-3 space-y-2.5">
+              <h2 className="font-serif-editorial text-lg font-semibold text-[#141619]">
+                {ui.retiredTitle} <span className="font-mono text-xs font-normal text-[#525866]">({filteredRetired.length}/{retired.length})</span>
               </h2>
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8b919e]" />
+                  <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8b919e]" />
                   <input
                     type="text"
                     value={retiredSearch}
                     onChange={(e) => setRetiredSearch(e.target.value)}
                     placeholder={ui.searchPlaceholder}
-                    className="w-full border border-[#d4cfc4] bg-white ps-9 pe-4 py-2 text-sm text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
+                    className="w-full h-8 border border-[#d4cfc4] bg-[#f6f4ee] ps-8 pe-7 text-xs text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
                   />
+                  {retiredSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setRetiredSearch('')}
+                      aria-label={ui.resetFilters}
+                      className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8b919e] hover:text-[#141619] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
-                <div className="inline-flex border border-[#141619] bg-white self-start">
+                <div className="inline-flex h-8 border border-[#141619] bg-[#f6f4ee] self-start">
                   {[
                     { id: 'all' as const, label: ui.all },
                     { id: 'ground' as const, label: ui.ground },
@@ -472,8 +490,9 @@ export default function App() {
                   ].map((d) => (
                     <button
                       key={d.id}
+                      type="button"
                       onClick={() => setRetiredDomain(d.id)}
-                      className={`px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                      className={`px-2.5 text-xs font-medium transition cursor-pointer ${
                         retiredDomain === d.id
                           ? 'bg-[#141619] text-[#f6f4ee]'
                           : 'text-[#525866] hover:text-[#141619]'
@@ -573,20 +592,31 @@ export default function App() {
               </div>
             )}
 
-            <div className="space-y-2.5 border-b border-[#d4cfc4] pb-4">
-              <div className="flex flex-col md:flex-row gap-2.5">
-                  <div className="relative flex-1">
-                    <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8b919e]" />
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                      placeholder={ui.searchPlaceholder}
-                      className="w-full border border-[#d4cfc4] bg-white ps-9 pe-4 py-2 text-sm text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
-                    />
-                  </div>
+            <div className="border border-[#d4cfc4] bg-white p-3 space-y-2.5">
+              {/* Row 1: Search + Domain + Export + View Mode */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8b919e]" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                    placeholder={ui.searchPlaceholder}
+                    className="w-full h-8 border border-[#d4cfc4] bg-[#f6f4ee] ps-8 pe-7 text-xs text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => { setSearch(''); setPage(1); }}
+                      aria-label={ui.resetFilters}
+                      className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8b919e] hover:text-[#141619] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
 
-                <div className="inline-flex border border-[#141619] bg-white self-start">
+                <div className="inline-flex h-8 border border-[#141619] bg-[#f6f4ee]">
                   {[
                     { id: 'all' as const, label: ui.all },
                     { id: 'ground' as const, label: ui.ground },
@@ -594,8 +624,9 @@ export default function App() {
                   ].map((d) => (
                     <button
                       key={d.id}
+                      type="button"
                       onClick={() => { setDomainFilter(d.id); setPage(1); }}
-                      className={`px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                      className={`px-2.5 text-xs font-medium transition cursor-pointer ${
                         domainFilter === d.id
                           ? 'bg-[#141619] text-[#f6f4ee]'
                           : 'text-[#525866] hover:text-[#141619]'
@@ -605,13 +636,61 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+
+                <div className="flex items-center gap-1.5 ms-auto">
+                  <button
+                    type="button"
+                    onClick={() => setShowPythonExport((v) => !v)}
+                    className={`inline-flex items-center gap-1 h-8 border px-2.5 font-mono text-[11px] transition cursor-pointer ${
+                      showPythonExport
+                        ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
+                        : 'border-[#d4cfc4] bg-[#f6f4ee] text-[#141619] hover:border-[#141619]'
+                    }`}
+                  >
+                    <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
+                    Python
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadTelescopesCsv(filteredTelescopes)}
+                    className="inline-flex items-center gap-1 h-8 border border-[#d4cfc4] bg-[#f6f4ee] hover:border-[#141619] px-2.5 font-mono text-[11px] text-[#141619] transition cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    CSV
+                  </button>
+                  <div className="inline-flex h-8 items-center border border-[#d4cfc4] bg-[#f6f4ee] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('table')}
+                      title={ui.ledgerView}
+                      className={`h-full px-2 inline-flex items-center gap-1 text-xs cursor-pointer ${
+                        viewMode === 'table' ? 'bg-[#141619] text-white' : 'text-[#525866] hover:text-[#141619]'
+                      }`}
+                    >
+                      <TableIcon className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{ui.ledgerView}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('cards')}
+                      title={ui.cardsView}
+                      className={`h-full px-2 inline-flex items-center gap-1 text-xs cursor-pointer ${
+                        viewMode === 'cards' ? 'bg-[#141619] text-white' : 'text-[#525866] hover:text-[#141619]'
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{ui.cardsView}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
+              {/* Row 2: Compact Uniform Filter Selects */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 <select
                   value={categoryFilter}
                   onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="all">{ui.allTypes}</option>
                   {(Object.keys(CATEGORY_META) as TelescopeCategory[]).map((k) => (
@@ -624,7 +703,7 @@ export default function App() {
                 <select
                   value={bandFilter}
                   onChange={(e) => { setBandFilter(e.target.value); setPage(1); }}
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="all">{ui.allBands}</option>
                   {SPECTRUM_INFO.map((s) => (
@@ -637,7 +716,7 @@ export default function App() {
                 <select
                   value={countryFilter}
                   onChange={(e) => { setCountryFilter(e.target.value); setPage(1); }}
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="all">{ui.allCountries}</option>
                   {countries.map((c) => (
@@ -650,7 +729,7 @@ export default function App() {
                 <select
                   value={statusFilter}
                   onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="all">{ui.allStatuses}</option>
                   {ACTIVE_STATUSES.map((s) => (
@@ -663,7 +742,7 @@ export default function App() {
                 <select
                   value={sourceFilter}
                   onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }}
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="all">{ui.allSources}</option>
                   <option value="curated">{ui.sourceCurated}</option>
@@ -675,7 +754,7 @@ export default function App() {
                   value={sortMode}
                   onChange={(e) => { setSortMode(e.target.value as SortMode); setPage(1); }}
                   aria-label="Sort"
-                  className="border border-[#d4cfc4] bg-white px-2.5 py-1.5 text-xs text-[#141619] focus:border-[#141619] focus:outline-none"
+                  className="h-8 border border-[#d4cfc4] bg-[#f6f4ee] px-2 text-xs text-[#141619] focus:border-[#141619] focus:outline-none cursor-pointer"
                 >
                   <option value="featured">{ui.sortFeatured}</option>
                   <option value="aperture_desc">{ui.sortSize}</option>
@@ -684,71 +763,94 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                <div className="flex items-center gap-3 font-mono text-[#525866]">
-                  <span>
-                    <strong className="text-[#141619]">{filteredTelescopes.length.toLocaleString()}</strong>{' '}
-                    {ui.matchedCount}
-                  </span>
-                  <label className="inline-flex items-center gap-1.5 font-sans text-xs text-[#141619] cursor-pointer select-none border border-[#d4cfc4] bg-white px-2.5 py-1">
-                    <input
-                      type="checkbox"
-                      checked={universitiesOnly}
-                      onChange={(e) => { setUniversitiesOnly(e.target.checked); setPage(1); }}
-                      className="accent-[#b43e1b] h-3.5 w-3.5"
-                    />
-                    {ui.universitiesOnly}
-                  </label>
-                  {hasActiveFilters && (
-                    <button onClick={resetFilters} className="text-[#b43e1b] hover:underline cursor-pointer">
-                      {ui.resetFilters}
-                    </button>
-                  )}
-                </div>
+              {/* Row 3: Count, Universities Toggle & Active Filter Chips */}
+              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#efece4] text-xs">
+                <span className="font-mono text-[11px] text-[#525866]">
+                  <strong className="text-[#141619]">{filteredTelescopes.length.toLocaleString(lang)}</strong>{' '}
+                  {ui.matchedCount}
+                </span>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#141619] cursor-pointer select-none border border-[#d4cfc4] bg-[#f6f4ee] px-2 py-0.5 hover:border-[#141619] transition">
+                  <input
+                    type="checkbox"
+                    checked={universitiesOnly}
+                    onChange={(e) => { setUniversitiesOnly(e.target.checked); setPage(1); }}
+                    className="accent-[#b43e1b] h-3 w-3"
+                  />
+                  {ui.universitiesOnly}
+                </label>
+
+                {domainFilter !== 'all' && (
                   <button
                     type="button"
-                    onClick={() => setShowPythonExport((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
-                      showPythonExport
-                        ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
-                        : 'border-[#d4cfc4] bg-white text-[#141619] hover:border-[#141619]'
-                    }`}
+                    onClick={() => { setDomainFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
                   >
-                    <Terminal className="h-3.5 w-3.5 text-[#b43e1b]" />
-                    Python
+                    {domainFilter === 'space' ? ui.space : ui.ground}
+                    <X className="h-3 w-3" />
                   </button>
+                )}
+                {categoryFilter !== 'all' && (
                   <button
                     type="button"
-                    onClick={() => downloadTelescopesCsv(filteredTelescopes)}
-                    className="inline-flex items-center gap-1.5 border border-[#d4cfc4] bg-white hover:border-[#141619] px-2.5 py-1 font-mono text-[11px] text-[#141619] transition cursor-pointer"
+                    onClick={() => { setCategoryFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
                   >
-                    <Download className="h-3.5 w-3.5" />
-                    CSV
+                    {getLocalizedCategory(categoryFilter as TelescopeCategory, lang)}
+                    <X className="h-3 w-3" />
                   </button>
-                  <div className="flex items-center gap-1 border border-[#d4cfc4] bg-white p-0.5">
-                    <button
-                      onClick={() => setViewMode('table')}
-                      className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
-                        viewMode === 'table' ? 'bg-[#141619] text-white' : 'text-[#525866]'
-                      }`}
-                    >
-                      <TableIcon className="h-3.5 w-3.5" />
-                      {ui.ledgerView}
-                    </button>
-                    <button
-                      onClick={() => setViewMode('cards')}
-                      className={`px-2 py-1 inline-flex items-center gap-1 text-xs cursor-pointer ${
-                        viewMode === 'cards' ? 'bg-[#141619] text-white' : 'text-[#525866]'
-                      }`}
-                    >
-                      <LayoutGrid className="h-3.5 w-3.5" />
-                      {ui.cardsView}
-                    </button>
-                  </div>
-                </div>
+                )}
+                {bandFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => { setBandFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
+                  >
+                    {getLocalizedBand(bandFilter as SpectrumBand, lang)}
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+                {countryFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => { setCountryFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
+                  >
+                    {countryFilter}
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+                {statusFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => { setStatusFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
+                  >
+                    {getStatusLabel(statusFilter as Telescope['status'], lang)}
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+                {sourceFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => { setSourceFilter('all'); setPage(1); }}
+                    className="inline-flex items-center gap-1 border border-[#141619] bg-[#f6f4ee] px-2 py-0.5 font-mono text-[11px] text-[#141619] hover:text-[#b43e1b] cursor-pointer"
+                  >
+                    {sourceFilter}
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="ms-auto font-mono text-[11px] text-[#b43e1b] hover:underline cursor-pointer"
+                  >
+                    {ui.resetFilters}
+                  </button>
+                )}
               </div>
+
               {showPythonExport && (
                 <div className="pt-2">
                   <PythonSnippetBox

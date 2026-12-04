@@ -43,11 +43,31 @@ html {
   background: #9e9789;
 }
 
+/* Hide horizontal scrollbar on compact nav bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Visibility SVG Chart Theme Tokens */
+.svg-night-dark { fill: #e2dfd5; }
+.svg-night-nautical { fill: #ece9e0; }
+.svg-night-civil { fill: #f4f2ec; }
+.svg-chart-grid { stroke: #d4cfc4; }
+
 /* ======================== EDITORIAL NIGHT MODE (DARK THEME) ======================== */
 html[data-theme="dark"] {
   color-scheme: dark;
   scrollbar-color: #3a4252 #0e1116;
 }
+
+html[data-theme="dark"] .svg-night-dark { fill: #0a0e14; }
+html[data-theme="dark"] .svg-night-nautical { fill: #101620; }
+html[data-theme="dark"] .svg-night-civil { fill: #151c27; }
+html[data-theme="dark"] .svg-chart-grid { stroke: #283140; }
 
 html[data-theme="dark"] body {
   background-color: #0e1116;
@@ -114,6 +134,35 @@ html[data-theme="dark"] .text-\[\#1d4ed8\] {
 }
 html[data-theme="dark"] .text-\[\#15803d\] {
   color: #4ade80 !important;
+}
+/* Brighten category badge text colors for WCAG-AA contrast in Night Mode */
+html[data-theme="dark"] .text-\[\#9a5b0c\],
+html[data-theme="dark"] .text-\[\#a16207\],
+html[data-theme="dark"] .text-\[\#b4690e\] {
+  color: #f59e0b !important;
+}
+html[data-theme="dark"] .text-\[\#4338ca\] {
+  color: #818cf8 !important;
+}
+html[data-theme="dark"] .text-\[\#7e22ce\],
+html[data-theme="dark"] .text-\[\#6d28d9\] {
+  color: #c084fc !important;
+}
+html[data-theme="dark"] .text-\[\#0f766e\] {
+  color: #2dd4bf !important;
+}
+html[data-theme="dark"] .text-\[\#0e7490\] {
+  color: #22d3ee !important;
+}
+html[data-theme="dark"] .text-\[\#c2410c\] {
+  color: #fb923c !important;
+}
+html[data-theme="dark"] .hover\:border-\[\#141619\]:hover,
+html[data-theme="dark"] .focus\:border-\[\#141619\]:focus {
+  border-color: #8b95a5 !important;
+}
+html[data-theme="dark"] .bg-\[\#f6f4ee\]\/95 {
+  background-color: rgba(14, 17, 22, 0.94) !important;
 }
 
 /* Borders & Dividers */

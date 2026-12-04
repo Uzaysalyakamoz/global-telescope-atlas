@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Search, Terminal, Calendar } from 'lucide-react';
+import { ExternalLink, Search, Terminal, Calendar, X } from 'lucide-react';
 import type { CountryRecord, Telescope } from '../types/telescope';
 import { ASTRONOMY_ORGANIZATIONS, type OrgKind } from '../data/organizations';
 import { PROPOSAL_CYCLES } from '../data/proposals';
@@ -63,28 +63,43 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
   }, [telescopes, search, uniOnly]);
 
   return (
-    <div className="space-y-8">
-      <div className="border-y border-[#141619] py-3.5 space-y-3">
-        <h2 className="font-serif-editorial text-xl font-semibold text-[#141619]">{ui.orgsTitle}</h2>
+    <div className="space-y-6">
+      <div className="border border-[#d4cfc4] bg-white p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif-editorial text-lg font-semibold text-[#141619]">
+            {ui.orgsTitle} <span className="font-mono text-xs font-normal text-[#525866]">({filteredOrgs.length})</span>
+          </h2>
+        </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8b919e]" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8b919e]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={ui.searchPlaceholder}
-              className="w-full border border-[#d4cfc4] bg-white ps-9 pe-4 py-2 text-sm text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
+              className="w-full h-8 border border-[#d4cfc4] bg-[#f6f4ee] ps-8 pe-7 text-xs text-[#141619] placeholder-[#8b919e] focus:border-[#141619] focus:outline-none"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label={ui.resetFilters}
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8b919e] hover:text-[#141619] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
+              type="button"
               onClick={() => setKindFilter('all')}
-              className={`px-2.5 py-1.5 text-xs border cursor-pointer ${
+              className={`h-8 px-2.5 text-xs border cursor-pointer ${
                 kindFilter === 'all'
                   ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
-                  : 'border-[#d4cfc4] bg-white text-[#525866]'
+                  : 'border-[#d4cfc4] bg-[#f6f4ee] text-[#525866] hover:border-[#141619]'
               }`}
             >
               {ui.all}
@@ -92,11 +107,12 @@ export function InstitutionsView({ telescopes, countryMap, lang, onSelectTelesco
             {ALL_ORG_KINDS.map((k) => (
               <button
                 key={k}
+                type="button"
                 onClick={() => setKindFilter(k)}
-                className={`px-2.5 py-1.5 text-xs border cursor-pointer ${
+                className={`h-8 px-2.5 text-xs border cursor-pointer ${
                   kindFilter === k
                     ? 'border-[#141619] bg-[#141619] text-[#f6f4ee]'
-                    : 'border-[#d4cfc4] bg-white text-[#525866] hover:border-[#141619]'
+                    : 'border-[#d4cfc4] bg-[#f6f4ee] text-[#525866] hover:border-[#141619]'
                 }`}
               >
                 {getLocalizedOrgKind(k, lang)}

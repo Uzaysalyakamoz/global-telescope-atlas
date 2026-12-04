@@ -229,9 +229,9 @@ export function WorldMapView({ telescopes, lang, theme = 'light', onSelectTelesc
   }, [spaceList]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* Category & Flagship Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#141619] py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border border-[#d4cfc4] bg-white p-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setCategoryFilter('all')}

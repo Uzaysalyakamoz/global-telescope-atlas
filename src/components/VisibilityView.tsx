@@ -919,8 +919,8 @@ export function VisibilityView({
                   if (!s.isDark && !s.isNautical && !s.isCivil) return null;
                   const x1 = xForIdx(i, report.samples.length);
                   const x2 = xForIdx(i + 1, report.samples.length);
-                  const fill = s.isDark ? '#e2dfd5' : s.isNautical ? '#ece9e0' : '#f4f2ec';
-                  return <rect key={i} x={x1} y={PAD_T} width={x2 - x1 + 0.5} height={PLOT_H} fill={fill} />;
+                  const cls = s.isDark ? 'svg-night-dark' : s.isNautical ? 'svg-night-nautical' : 'svg-night-civil';
+                  return <rect key={i} x={x1} y={PAD_T} width={x2 - x1 + 0.5} height={PLOT_H} className={cls} />;
                 })}
 
                 {/* Horizontal Grid Lines + Exact Kasten-Young Airmass Right Axis */}
@@ -929,7 +929,7 @@ export function VisibilityView({
                   const am = alt === 0 ? '∞' : airmassFromAltitude(alt)?.toFixed(2) || '1.00';
                   return (
                     <g key={alt}>
-                      <line x1={PAD_L} y1={y} x2={CHART_W - PAD_R} y2={y} stroke="#d4cfc4" strokeWidth={0.7} />
+                      <line x1={PAD_L} y1={y} x2={CHART_W - PAD_R} y2={y} className="svg-chart-grid" strokeWidth={0.7} />
                       <text x={PAD_L - 8} y={y + 3} textAnchor="end" className="fill-[#525866] font-mono text-[10px]">
                         {alt}°
                       </text>
@@ -948,7 +948,7 @@ export function VisibilityView({
                   const mm = String(s.date.getUTCMinutes()).padStart(2, '0');
                   return (
                     <g key={i}>
-                      <line x1={x} y1={PAD_T} x2={x} y2={PAD_T + PLOT_H} stroke="#d4cfc4" strokeWidth={0.6} strokeDasharray="2 3" />
+                      <line x1={x} y1={PAD_T} x2={x} y2={PAD_T + PLOT_H} className="svg-chart-grid" strokeWidth={0.6} strokeDasharray="2 3" />
                       <text x={x} y={CHART_H - 16} textAnchor="middle" className="fill-[#525866] font-mono text-[10px]">
                         {hh}:{mm}
                       </text>
